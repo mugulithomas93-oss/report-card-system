@@ -10,10 +10,11 @@ body{font-family:Arial;background:#eee;margin:0}
 .card{background:#fff;max-width:900px;margin:auto;padding:8px;border:2px solid #222}
 h2,h3,p{text-align:center;margin:5px}
 .motto{font-style:italic;font-weight:bold}
-table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;word-wrap:break-word}
+table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed;word-wrap:break-word}
 th,td{border:1px solid #333;padding:4px 2px;text-align:center}
-th{background:#d9e2f3}
+th{background:#1450a0;color:#fff}
 td:first-child{text-align:left;font-weight:bold}
+td:last-child{text-align:left}
 input,select{padding:9px;width:100%;margin:4px 0 10px}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px}
 .blue{background:#1450a0}
@@ -22,6 +23,9 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 .row .name{flex:2;font-size:12px;font-weight:bold}
 .row input{flex:1;margin:3px 0;padding:8px 4px}
 .left{text-align:left}
+.summary{display:flex;gap:5px;margin:8px 0}
+.box{flex:1;border:1px solid #999;padding:6px;text-align:center;font-size:11px}
+.box b{display:block;font-size:14px}
 @media print{button,.search,.tabs,#entry{display:none}body{background:#fff;margin:0}.card{border:0}}
 </style>
 </head>
@@ -61,22 +65,35 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="rTerm" value="3">
 <label>Year</label><input id="rYear" value="2026">
+<label>Next Term Begins</label><input id="nextTerm" placeholder="e.g. 02 Feb 2027">
+<label>Next Term Fees</label><input id="fees" placeholder="e.g. UGX 450,000">
+<label>Outstanding Balance</label><input id="balance" placeholder="e.g. UGX 0">
 <button onclick="loadReport()">Load Report</button>
 </div>
 <h2>ST. JOSEPH'S SECONDARY SCHOOL, KIGANDO</h2>
 <p class="motto">Curam Habe De Bono Nomine</p>
-<p>End of Term Report Card</p>
+<p><b>LEARNER REPORT CARD</b></p>
 <p id="info"><b>Name:</b> -</p>
 <table>
-<colgroup><col style="width:26%"><col style="width:11%"><col style="width:13%"><col style="width:12%"><col style="width:10%"><col style="width:18%"><col style="width:10%"></colgroup>
-<tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Remark</th><th>Tr.</th></tr>
+<colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:26%"></colgroup>
+<tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Achievement</th><th>Competency Remark</th></tr>
 <tbody id="rows"><tr><td colspan="7">Search learner above</td></tr></tbody>
 </table>
-<h3 id="average">Average: -</h3>
-<h3 id="position">Position: -</h3>
-<h3 id="result">Result: -</h3>
-<p class="left" id="ctRemark"><b>Class Teacher Remark:</b> ________________________________</p>
-<p class="left" id="htRemark"><b>Headteacher Remark:</b> ________________________________</p>
+<div class="summary">
+<div class="box">Subjects<b id="subCount">-</b></div>
+<div class="box">Average<b id="average">-</b></div>
+<div class="box">Overall Level<b id="overall">-</b></div>
+<div class="box">Position<b id="position">-</b></div>
+<div class="box">Result<b id="result">-</b></div>
+</div>
+<p><b>Grade Summary:</b> <span id="grades">-</span></p>
+<p class="left" id="termInfo"></p>
+<p class="left" id="ctRemark"><b>Class Teacher Comment:</b> ________________________________</p>
+<p class="left">Class Teacher: __________________ Signature: __________________</p>
+<p class="left" id="htRemark"><b>Headteacher Comment:</b> ________________________________</p>
+<p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>
+<p><img id="qr" width="110" height="110" alt=""></p>
+<p style="font-size:11px">Scan to verify this report. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
 </div>
@@ -128,7 +145,13 @@ if(!data.length){alert('Enter at least one learner score');return;}
 let res=await db.from('scores').insert(data);
 $('msg').innerText=res.error?res.error.message:'Saved '+data.length+' scores ✅';
 }
-function initials(name){return (name||'-').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase();}
+function levelInfo(t){
+if(t>=80)return['A','Exceptional','Applies knowledge and skills innovatively and creatively in real-life situations.'];
+if(t>=70)return['B','Outstanding','Applies knowledge and skills effectively in real-life situations.'];
+if(t>=60)return['C','Satisfactory','Applies knowledge and skills with some support.'];
+if(t>=50)return['D','Basic','Applies basic knowledge and skills with support.'];
+return['E','Elementary','Needs support to apply basic knowledge and skills.'];
+}
 async function loadReport(){
 let typed=$('learner').value.trim().toUpperCase();
 let res=await db.from('scores').select('*').eq('class_name',$('rClass').value).eq('term',$('rTerm').value).eq('year',$('rYear').value).order('created_at',{ascending:false});
@@ -141,18 +164,22 @@ $('learner').value=name;
 let mine=res.data.filter(r=>r.learner_name.toUpperCase()==name);
 let latest={};mine.forEach(r=>{if(!latest[r.subject])latest[r.subject]=r;});
 let data=Object.values(latest).sort((a,b)=>a.subject.localeCompare(b.subject));
-let html='',sum=0;
-data.forEach(r=>{sum+=r.total;
-let l=r.total>=80?'A':r.total>=70?'B':r.total>=60?'C':r.total>=50?'D':'E';
-let rem=r.total>=80?'Excellent':r.total>=70?'Very Good':r.total>=60?'Good':r.total>=50?'Fair':'Needs Help';
-html+='<tr><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td>'+l+'</td><td>'+rem+'</td><td>'+initials(r.teacher_name)+'</td></tr>';});
+let html='',sum=0,counts={A:5,B:4,C:3,D:2,E:0};
+data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
+html+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td><b>'+info[0]+'</b></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
 $('rows').innerHTML=html;
-$('info').innerHTML='<b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+$('rClass').value+' &nbsp; <b>Term:</b> '+$('rTerm').value+' &nbsp; <b>Year:</b> '+$('rYear').value+' &nbsp; <b>Subjects:</b> '+data.length;
+$('info').innerHTML='<b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+$('rClass').value+' &nbsp; <b>Term:</b> '+$('rTerm').value+' &nbsp; <b>Year:</b> '+$('rYear').value;
 let avg=sum/data.length;
-$('average').innerText='Average: '+avg.toFixed(1)+'%';
-$('result').innerText=data.length<5?'Result: Incomplete':avg>=70?'Result 1':avg>=50?'Result 2':'Result 3';
-$('ctRemark').innerHTML='<b>Class Teacher Remark:</b> '+(avg>=80?'Excellent performance, keep it up.':avg>=70?'Very good performance, aim higher.':avg>=60?'Good performance, work harder.':avg>=50?'Fair performance, more effort needed.':'More effort and support needed.');
-$('htRemark').innerHTML='<b>Headteacher Remark:</b> '+(data.length<5?'Complete all subjects for final result.':avg>=70?'Promoted. Keep the good name of the school.':avg>=50?'Promoted on trial. More effort needed.':'Not promoted. Repeat and improve.');
+let overall=levelInfo(avg);
+$('subCount').innerText=data.length;
+$('average').innerText=avg.toFixed(1)+'%';
+$('overall').innerText=overall[0]+' - '+overall[1];
+$('result').innerText=data.length<5?'Incomplete':avg>=70?'RESULT 1':avg>=50?'RESULT 2':'RESULT 3';
+$('grades').innerText='A:'+counts.A+'  B:'+counts.B+'  C:'+counts.C+'  D:'+counts.D+'  E:'+counts.E;
+$('termInfo').innerHTML='<b>Next term begins:</b> '+($('nextTerm').value||'-')+' &nbsp; <b>Next term fees:</b> '+($('fees').value||'-')+' &nbsp; <b>Outstanding balance:</b> '+($('balance').value||'-');
+let best=data.reduce((a,b)=>b.total>a.total?b:a),worst=data.reduce((a,b)=>b.total<a.total?b:a);
+$('ctRemark').innerHTML='<b>Class Teacher Comment:</b> A '+(avg>=70?'commendable':'developing')+' performance from '+name.split(' ')[0]+'. Particularly strong in '+best.subject+', should keep working on '+worst.subject+'.';
+$('htRemark').innerHTML='<b>Headteacher Comment:</b> '+(data.length<5?'Complete all subjects for final result.':avg>=70?'Good work. Keep working hard and keep the good name of the school.':avg>=50?'Promoted on trial. More effort needed next term.':'Not promoted. Repeat and improve.');
 let byLearner={};
 res.data.forEach(r=>{
 let key=r.learner_name.toUpperCase();
@@ -164,7 +191,9 @@ let vals=Object.values(x.subjects);
 return {name:x.name,count:vals.length,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
 }).filter(x=>x.count>=5).sort((a,b)=>b.avg-a.avg);
 let pos=ranking.findIndex(x=>x.name==name)+1;
-$('position').innerText=pos>0?'Position: '+pos+' out of '+ranking.length:'Position: Incomplete ('+data.length+' subjects only)';
+$('position').innerText=pos>0?pos+' / '+ranking.length:'Incomplete';
+let qrText="St Joseph's Kigando | "+name+" | "+$('rClass').value+" Term "+$('rTerm').value+" "+$('rYear').value+" | Average "+avg.toFixed(1)+"% | "+$('result').innerText;
+$('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(qrText);
 }
 </script>
 </body>
