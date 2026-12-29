@@ -2,13 +2,14 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mtrdf Report System</title>
+<title>St. Joseph's Kigando Report System</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial;background:#eee;margin:0}
 .card{background:#fff;max-width:900px;margin:auto;padding:8px;border:2px solid #222}
 h2,h3,p{text-align:center;margin:5px}
+.motto{font-style:italic;font-weight:bold}
 table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;word-wrap:break-word}
 th,td{border:1px solid #333;padding:4px 2px;text-align:center}
 th{background:#d9e2f3}
@@ -34,14 +35,14 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 
 <div id="entry">
 <h3>TEACHER SCORE ENTRY</h3>
+<p><b>St. Joseph's Secondary School, Kigando</b></p>
 <label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas">
 <label>Class</label><select id="eClass" onchange="loadClassList()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
 <select id="subject">
 <option>English Language</option><option>Mathematics</option><option>Biology</option>
 <option>Chemistry</option><option>Physics</option><option selected>Geography</option>
-<option>History</option><option>Christian Religious Education</option>
-<option>Information and Communication Technology</option><option>Agriculture</option>
+<option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option>
 <option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option>
 <option>Art and Design</option><option>Physical Education</option><option>Music</option>
 </select>
@@ -62,7 +63,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Year</label><input id="rYear" value="2026">
 <button onclick="loadReport()">Load Report</button>
 </div>
-<h2>MTRDF SECONDARY SCHOOL</h2>
+<h2>ST. JOSEPH'S SECONDARY SCHOOL, KIGANDO</h2>
+<p class="motto">Curam Habe De Bono Nomine</p>
 <p>End of Term Report Card</p>
 <p id="info"><b>Name:</b> -</p>
 <table>
@@ -74,7 +76,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <h3 id="position">Position: -</h3>
 <h3 id="result">Result: -</h3>
 <p class="left" id="ctRemark"><b>Class Teacher Remark:</b> ________________________________</p>
-<p class="left"><b>Headteacher Remark:</b> ________________________________</p>
+<p class="left" id="htRemark"><b>Headteacher Remark:</b> ________________________________</p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
 </div>
@@ -128,11 +130,15 @@ $('msg').innerText=res.error?res.error.message:'Saved '+data.length+' scores ✅
 }
 function initials(name){return (name||'-').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase();}
 async function loadReport(){
-let name=$('learner').value.trim().toUpperCase();
+let typed=$('learner').value.trim().toUpperCase();
 let res=await db.from('scores').select('*').eq('class_name',$('rClass').value).eq('term',$('rTerm').value).eq('year',$('rYear').value).order('created_at',{ascending:false});
 if(res.error){alert(res.error.message);return;}
+let matches=[...new Set(res.data.map(r=>r.learner_name.toUpperCase()).filter(n=>n.includes(typed)))];
+if(!matches.length){alert('No scores found for '+typed);return;}
+if(matches.length>1&&!matches.includes(typed)){alert('Many learners match. Choose full name:\n'+matches.slice(0,10).join('\n'));return;}
+let name=matches.includes(typed)?typed:matches[0];
+$('learner').value=name;
 let mine=res.data.filter(r=>r.learner_name.toUpperCase()==name);
-if(!mine.length){alert('No scores found for '+name);return;}
 let latest={};mine.forEach(r=>{if(!latest[r.subject])latest[r.subject]=r;});
 let data=Object.values(latest).sort((a,b)=>a.subject.localeCompare(b.subject));
 let html='',sum=0;
@@ -141,11 +147,12 @@ let l=r.total>=80?'A':r.total>=70?'B':r.total>=60?'C':r.total>=50?'D':'E';
 let rem=r.total>=80?'Excellent':r.total>=70?'Very Good':r.total>=60?'Good':r.total>=50?'Fair':'Needs Help';
 html+='<tr><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td>'+l+'</td><td>'+rem+'</td><td>'+initials(r.teacher_name)+'</td></tr>';});
 $('rows').innerHTML=html;
-$('info').innerHTML='<b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+$('rClass').value+' &nbsp; <b>Term:</b> '+$('rTerm').value+' &nbsp; <b>Year:</b> '+$('rYear').value;
+$('info').innerHTML='<b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+$('rClass').value+' &nbsp; <b>Term:</b> '+$('rTerm').value+' &nbsp; <b>Year:</b> '+$('rYear').value+' &nbsp; <b>Subjects:</b> '+data.length;
 let avg=sum/data.length;
 $('average').innerText='Average: '+avg.toFixed(1)+'%';
-$('result').innerText=avg>=70?'Result 1':avg>=50?'Result 2':'Result 3';
+$('result').innerText=data.length<5?'Result: Incomplete':avg>=70?'Result 1':avg>=50?'Result 2':'Result 3';
 $('ctRemark').innerHTML='<b>Class Teacher Remark:</b> '+(avg>=80?'Excellent performance, keep it up.':avg>=70?'Very good performance, aim higher.':avg>=60?'Good performance, work harder.':avg>=50?'Fair performance, more effort needed.':'More effort and support needed.');
+$('htRemark').innerHTML='<b>Headteacher Remark:</b> '+(data.length<5?'Complete all subjects for final result.':avg>=70?'Promoted. Keep the good name of the school.':avg>=50?'Promoted on trial. More effort needed.':'Not promoted. Repeat and improve.');
 let byLearner={};
 res.data.forEach(r=>{
 let key=r.learner_name.toUpperCase();
@@ -154,10 +161,10 @@ if(!byLearner[key].subjects[r.subject])byLearner[key].subjects[r.subject]=r.tota
 });
 let ranking=Object.values(byLearner).map(x=>{
 let vals=Object.values(x.subjects);
-return {name:x.name,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
-}).sort((a,b)=>b.avg-a.avg);
+return {name:x.name,count:vals.length,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
+}).filter(x=>x.count>=5).sort((a,b)=>b.avg-a.avg);
 let pos=ranking.findIndex(x=>x.name==name)+1;
-$('position').innerText='Position: '+pos+' out of '+ranking.length;
+$('position').innerText=pos>0?'Position: '+pos+' out of '+ranking.length:'Position: Incomplete ('+data.length+' subjects only)';
 }
 </script>
 </body>
