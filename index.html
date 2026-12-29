@@ -2,90 +2,107 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learner Report Card</title>
+<title>Teacher Score Entry</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial;background:#eee;margin:8px}
-.card{background:white;max-width:900px;margin:auto;padding:14px;border:2px solid #222}
+.card{background:white;max-width:900px;margin:auto;padding:12px;border:2px solid #222}
 h2,h3{text-align:center;margin:5px}
 table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{border:1px solid #333;padding:5px;text-align:center}
+th,td{border:1px solid #333;padding:4px;text-align:center}
 th{background:#d9e2f3}
-td:first-child{text-align:left;font-weight:bold}
-input,select{padding:9px;width:100%;margin:4px 0 10px}
+input,select{padding:8px;width:100%}
+.score{width:55px;text-align:center}
 button{background:green;color:white;padding:13px;border:0;width:100%;font-size:16px;margin-top:10px;border-radius:6px}
-.blue{background:#1450a0}
-@media print{button,.search{display:none}body{background:white;margin:0}.card{border:0}}
+.blue{background:#1450a0}.orange{background:#e67e00}.grey{background:#555}
+#saved{background:#f7f7f7;padding:10px;margin-top:12px;font-size:13px}
 </style>
 </head>
 <body>
 <div class="card">
-<div class="search">
-<h3>SEARCH LEARNER REPORT</h3>
-<label>Learner Name</label>
-<input id="learner" placeholder="e.g. Kasumba Martin">
-<label>Class</label>
-<select id="className"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Term</label><input id="term" placeholder="3">
-<label>Year</label><input id="year" placeholder="2026">
-<button onclick="loadReport()">Load Report From Database</button>
+<h2>SAAZI SECONDARY SCHOOL</h2>
+<h3>TEACHER SCORE ENTRY</h3>
+
+<p><b>Teacher Name</b><input id="teacher" placeholder="e.g. Muguli Thomas"></p>
+<p><b>Class</b>
+<select id="className">
+<option>S.1</option><option>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option>
+</select></p>
+<p><b>Subject</b>
+<select id="subject">
+<option>English Language</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Geography</option><option>History</option><option>CRE</option><option>ICT</option><option>Kiswahili</option><option>Luganda</option><option>Entrepreneurship</option>
+</select></p>
+<p><b>Term</b><input id="term" placeholder="1"></p>
+<p><b>Year</b><input id="year" placeholder="2026"></p>
+
+<table>
+<tr><th>#</th><th>Learner Name</th><th>CA /20</th><th>Exam /80</th><th>Total</th></tr>
+<tbody id="rows"></tbody>
+</table>
+
+<button class="grey" onclick="addRow()">+ Add Learner</button>
+<button class="orange" onclick="saveScores()">Save All Scores Online</button>
+<button class="blue" onclick="loadScores()">Load Saved Scores for This Class & Subject</button>
+<div id="saved">Saved scores will appear here.</div>
 </div>
 
-<h2>SAAZI SECONDARY SCHOOL</h2>
-<h3>END OF TERM REPORT CARD</h3>
-<p id="info"><b>Name:</b> - &nbsp; <b>Class:</b> - &nbsp; <b>Term:</b> -</p>
-<table>
-<tr><th>Subject</th><th>CA /20</th><th>Exam /80</th><th>Total %</th><th>Level</th><th>Remark</th><th>Teacher</th></tr>
-<tbody id="rows"><tr><td colspan="7">Search learner above</td></tr></tbody>
-</table>
-<h3 id="average">Average: -</h3>
-<h3 id="result">Result: -</h3>
-<p><b>Class Teacher Remark:</b> ________________________________</p>
-<p><b>Headteacher Remark:</b> ________________________________</p>
-<button class="blue" onclick="window.print()">Print / Save PDF</button>
-</div>
 <script>
 const supabaseClient=supabase.createClient(
 "https://tbqrbouihfhrksecwskk.supabase.co",
 "sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj"
 );
-async function loadReport(){
-let learner=document.getElementById("learner").value.trim();
-let className=document.getElementById("className").value;
-let term=document.getElementById("term").value.trim();
-let year=document.getElementById("year").value.trim();
-if(!learner){alert("Enter learner name");return;}
-let query=supabaseClient.from("scores").select("*")
-.ilike("learner_name",learner)
-.eq("class_name",className)
-.order("created_at",{ascending:false});
-if(term)query=query.eq("term",term);
-if(year)query=query.eq("year",year);
-let result=await query;
+let count=0;
+function addRow(name="",ca="",ex=""){
+count++;
+let tr=document.createElement("tr");
+tr.innerHTML="<td>"+count+"</td><td><input class='name' placeholder='Learner name' value='"+name+"'></td><td><input type='number' class='ca score' value='"+ca+"' oninput='calc(this)'></td><td><input type='number' class='ex score' value='"+ex+"' oninput='calc(this)'></td><td class='tot'>-</td>";
+document.getElementById("rows").appendChild(tr);
+}
+function calc(el){
+let tr=el.closest("tr");
+let ca=Math.min(20,Number(tr.querySelector(".ca").value)||0);
+let ex=Math.min(80,Number(tr.querySelector(".ex").value)||0);
+tr.querySelector(".tot").innerText=ca+ex;
+}
+for(let i=0;i<10;i++)addRow();
+
+async function saveScores(){
+let teacher=document.getElementById("teacher").value.trim();
+if(!teacher){alert("Enter teacher name");return;}
+let rows=[];
+document.querySelectorAll("#rows tr").forEach(function(tr){
+let name=tr.querySelector(".name").value.trim();
+let caVal=tr.querySelector(".ca").value,exVal=tr.querySelector(".ex").value;
+if(!name||(caVal===""&&exVal===""))return;
+let ca=Math.min(20,Number(caVal)||0),ex=Math.min(80,Number(exVal)||0);
+rows.push({
+learner_name:name,
+class_name:document.getElementById("className").value,
+term:document.getElementById("term").value,
+year:document.getElementById("year").value,
+subject:document.getElementById("subject").value,
+ca:ca,exam:ex,total:ca+ex,teacher_name:teacher
+});
+});
+if(rows.length===0){alert("Enter at least one learner score");return;}
+let result=await supabaseClient.from("scores").insert(rows);
+if(result.error)alert("Save failed: "+result.error.message);
+else alert(rows.length+" learners saved online successfully!");
+}
+
+async function loadScores(){
+let result=await supabaseClient.from("scores").select("*")
+.eq("class_name",document.getElementById("className").value)
+.eq("subject",document.getElementById("subject").value)
+.order("learner_name",{ascending:true}).limit(100);
 if(result.error){alert(result.error.message);return;}
-if(result.data.length===0){alert("No scores found. Check spelling, class, term");return;}
-let latest={};
+let html="<b>"+document.getElementById("className").value+" "+document.getElementById("subject").value+"</b><br><br>";
+if(result.data.length===0)html+="No scores saved yet.";
 result.data.forEach(function(r){
-if(!latest[r.subject])latest[r.subject]=r;
+html+=r.learner_name+" | CA "+r.ca+" | Exam "+r.exam+" | Total "+r.total+"% | "+(r.teacher_name||"-")+"<br>";
 });
-let rows=Object.values(latest).sort(function(a,b){return a.subject.localeCompare(b.subject);});
-let html="",sum=0;
-rows.forEach(function(r){
-sum+=r.total;
-let level,remark;
-if(r.total>=80){level="A";remark="Excellent";}
-else if(r.total>=70){level="B";remark="Very Good";}
-else if(r.total>=60){level="C";remark="Good";}
-else if(r.total>=50){level="D";remark="Fair";}
-else{level="E";remark="Needs Help";}
-html+="<tr><td>"+r.subject+"</td><td>"+r.ca+"</td><td>"+r.exam+"</td><td>"+r.total+"</td><td>"+level+"</td><td>"+remark+"</td><td>"+(r.teacher_name||"-")+"</td></tr>";
-});
-document.getElementById("rows").innerHTML=html;
-document.getElementById("info").innerHTML="<b>Name:</b> "+learner.toUpperCase()+" &nbsp; <b>Class:</b> "+className+" &nbsp; <b>Term:</b> "+term+" &nbsp; <b>Year:</b> "+year;
-let avg=sum/rows.length;
-document.getElementById("average").innerText="Average: "+avg.toFixed(1)+"%";
-document.getElementById("result").innerText=avg>=70?"Result 1":avg>=50?"Result 2":"Result 3";
+document.getElementById("saved").innerHTML=html;
 }
 </script>
 </body>
