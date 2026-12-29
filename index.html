@@ -3,20 +3,22 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Report Card System</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial;background:#eee;margin:8px}
 .card{background:white;max-width:900px;margin:auto;padding:12px;border:2px solid #222}
 h2,h3{text-align:center;margin:5px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{border:1px solid #333;padding:4px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{border:1px solid #333;padding:3px;text-align:center}
 th{background:#d9e2f3}
 td:first-child{text-align:left;font-weight:bold}
-input{width:48px;padding:6px;text-align:center}
-.info input{width:150px;text-align:left}
+input{width:42px;padding:6px;text-align:center}
+.info input{width:150px;text-align:left;padding:7px}
 button{background:green;color:white;padding:13px;border:0;width:100%;font-size:16px;margin-top:10px;border-radius:6px}
-.blue{background:#1450a0}
-@media print{button{display:none}body{background:white;margin:0}.card{border:0}}
+.blue{background:#1450a0}.orange{background:#e67e00}
+#saved{background:#f7f7f7;padding:10px;margin-top:12px;font-size:13px}
+@media print{button,#saved{display:none}body{background:white;margin:0}.card{border:0}}
 </style>
 </head>
 <body>
@@ -24,48 +26,82 @@ button{background:green;color:white;padding:13px;border:0;width:100%;font-size:1
 <h2>SAAZI SECONDARY SCHOOL</h2>
 <h3>END OF TERM REPORT CARD</h3>
 <p class="info">
+<b>Teacher:</b> <input id="teacher" placeholder="Teacher name"><br><br>
 <b>Name:</b> <input id="learner" placeholder="Learner name"><br><br>
 <b>Class:</b> <input id="className" placeholder="S.1" style="width:70px">
 <b>Term:</b> <input id="term" placeholder="1" style="width:50px">
 <b>Year:</b> <input id="year" placeholder="2026" style="width:70px">
 </p>
 <table>
-<tr><th>Subject</th><th>CA<br>/20</th><th>Exam<br>/80</th><th>Total<br>%</th><th>Level</th><th>Remark</th></tr>
+<tr><th>Subject</th><th>CA /20</th><th>Exam /80</th><th>Total %</th><th>Level</th><th>Remark</th></tr>
 <tbody id="subjects"></tbody>
 </table>
 <h3 id="average">Average: -</h3>
 <h3 id="result">Result: -</h3>
 <button onclick="calculate()">Calculate Results</button>
+<button class="orange" onclick="saveScores()">Save Scores Online</button>
+<button class="blue" onclick="loadScores()">Load Saved Scores</button>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
+<div id="saved">Saved scores will appear here.</div>
 </div>
 <script>
-let subjects=["English Language","Mathematics","Biology","Chemistry","Physics","Geography","History","Christian Religious Education","ICT","Kiswahili","Luganda","Entrepreneurship"];
+const supabaseClient=supabase.createClient(
+"https://tbqrbouihfhrksecwskk.supabase.co",
+"sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj"
+);
+let subjects=["English Language","Mathematics","Biology","Chemistry","Physics","Geography","History","CRE","ICT","Kiswahili","Luganda","Entrepreneurship"];
 let body=document.getElementById("subjects");
 subjects.forEach(function(s){
-body.innerHTML+="<tr><td>"+s+"</td><td><input type='number' class='ca' min='0' max='20'></td><td><input type='number' class='ex' min='0' max='80'></td><td class='tot'>-</td><td class='lev'>-</td><td class='rem'>-</td></tr>";
+body.innerHTML+="<tr><td>"+s+"</td><td><input type='number' class='ca'></td><td><input type='number' class='ex'></td><td class='tot'>-</td><td class='lev'>-</td><td class='rem'>-</td></tr>";
 });
+function getRows(){
+let cas=document.querySelectorAll(".ca"),exs=document.querySelectorAll(".ex"),rows=[];
+for(let i=0;i<subjects.length;i++){
+if(cas[i].value===""&&exs[i].value==="")continue;
+let ca=Math.min(20,Number(cas[i].value)||0),ex=Math.min(80,Number(exs[i].value)||0);
+rows.push({subject:subjects[i],ca:ca,exam:ex,total:ca+ex});
+}
+return rows;
+}
 function calculate(){
-let cas=document.querySelectorAll(".ca"),exs=document.querySelectorAll(".ex"),tots=document.querySelectorAll(".tot"),levs=document.querySelectorAll(".lev"),rems=document.querySelectorAll(".rem");
-let sum=0,count=0;
-for(let i=0;i<cas.length;i++){
+let rows=getRows(),tots=document.querySelectorAll(".tot"),levs=document.querySelectorAll(".lev"),rems=document.querySelectorAll(".rem");
+let cas=document.querySelectorAll(".ca"),exs=document.querySelectorAll(".ex"),sum=0;
+for(let i=0;i<subjects.length;i++){
 if(cas[i].value===""&&exs[i].value===""){tots[i].innerText="-";levs[i].innerText="-";rems[i].innerText="-";continue;}
-let ca=Math.min(20,Number(cas[i].value)||0);
-let ex=Math.min(80,Number(exs[i].value)||0);
-let total=ca+ex;
-tots[i].innerText=total;sum+=total;count++;
+let total=Math.min(20,Number(cas[i].value)||0)+Math.min(80,Number(exs[i].value)||0);
+sum+=total;tots[i].innerText=total;
 let level,remark;
 if(total>=80){level="A";remark="Excellent";}
 else if(total>=70){level="B";remark="Very Good";}
 else if(total>=60){level="C";remark="Good";}
 else if(total>=50){level="D";remark="Fair";}
-else{level="E";remark="Needs Improvement";}
+else{level="E";remark="Needs Help";}
 levs[i].innerText=level;rems[i].innerText=remark;
 }
-if(count===0){alert("Enter at least one subject score");return;}
-let avg=sum/count;
+if(rows.length===0){alert("Enter scores first");return;}
+let avg=sum/rows.length;
 document.getElementById("average").innerText="Average: "+avg.toFixed(1)+"%";
-let result=avg>=70?"Result 1":avg>=50?"Result 2":"Result 3";
-document.getElementById("result").innerText=result;
+document.getElementById("result").innerText=avg>=70?"Result 1":avg>=50?"Result 2":"Result 3";
+}
+async function saveScores(){
+calculate();
+let learner=document.getElementById("learner").value.trim();
+if(!learner){alert("Enter learner name");return;}
+let rows=getRows().map(function(r){
+return{learner_name:learner,class_name:document.getElementById("className").value,term:document.getElementById("term").value,year:document.getElementById("year").value,subject:r.subject,ca:r.ca,exam:r.exam,total:r.total,teacher_name:document.getElementById("teacher").value};
+});
+let result=await supabaseClient.from("scores").insert(rows);
+if(result.error){alert("Save failed: "+result.error.message);}
+else{alert("Scores saved online successfully!");}
+}
+async function loadScores(){
+let result=await supabaseClient.from("scores").select("*").order("created_at",{ascending:false}).limit(30);
+if(result.error){alert(result.error.message);return;}
+let html="<b>Latest Saved Scores</b><br><br>";
+result.data.forEach(function(r){
+html+=r.learner_name+" | "+r.class_name+" | "+r.subject+" | "+r.total+"% | Teacher: "+(r.teacher_name||"-")+"<br>";
+});
+document.getElementById("saved").innerHTML=html||"No scores yet";
 }
 </script>
 </body>
