@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learner Report Card</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;background:#eee;margin:8px}
+.card{background:white;max-width:900px;margin:auto;padding:14px;border:2px solid #222}
+h2,h3{text-align:center;margin:5px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #333;padding:5px;text-align:center}
+th{background:#d9e2f3}
+td:first-child{text-align:left;font-weight:bold}
+input,select{padding:9px;width:100%;margin:4px 0 10px}
+button{background:green;color:white;padding:13px;border:0;width:100%;font-size:16px;margin-top:10px;border-radius:6px}
+.blue{background:#1450a0}
+@media print{button,.search{display:none}body{background:white;margin:0}.card{border:0}}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="search">
+<h3>SEARCH LEARNER REPORT</h3>
+<label>Learner Name</label>
+<input id="learner" placeholder="e.g. Kasumba Martin">
+<label>Class</label>
+<select id="className"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Term</label><input id="term" placeholder="3">
+<label>Year</label><input id="year" placeholder="2026">
+<button onclick="loadReport()">Load Report From Database</button>
+</div>
+
+<h2>SAAZI SECONDARY SCHOOL</h2>
+<h3>END OF TERM REPORT CARD</h3>
+<p id="info"><b>Name:</b> - &nbsp; <b>Class:</b> - &nbsp; <b>Term:</b> -</p>
+<table>
+<tr><th>Subject</th><th>CA /20</th><th>Exam /80</th><th>Total %</th><th>Level</th><th>Remark</th><th>Teacher</th></tr>
+<tbody id="rows"><tr><td colspan="7">Search learner above</td></tr></tbody>
+</table>
+<h3 id="average">Average: -</h3>
+<h3 id="result">Result: -</h3>
+<p><b>Class Teacher Remark:</b> ________________________________</p>
+<p><b>Headteacher Remark:</b> ________________________________</p>
+<button class="blue" onclick="window.print()">Print / Save PDF</button>
+</div>
+<script>
+const supabaseClient=supabase.createClient(
+"https://tbqrbouihfhrksecwskk.supabase.co",
+"sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj"
+);
+async function loadReport(){
+let learner=document.getElementById("learner").value.trim();
+let className=document.getElementById("className").value;
+let term=document.getElementById("term").value.trim();
+let year=document.getElementById("year").value.trim();
+if(!learner){alert("Enter learner name");return;}
+let query=supabaseClient.from("scores").select("*")
+.ilike("learner_name",learner)
+.eq("class_name",className)
+.order("created_at",{ascending:false});
+if(term)query=query.eq("term",term);
+if(year)query=query.eq("year",year);
+let result=await query;
+if(result.error){alert(result.error.message);return;}
+if(result.data.length===0){alert("No scores found. Check spelling, class, term");return;}
+let latest={};
+result.data.forEach(function(r){
+if(!latest[r.subject])latest[r.subject]=r;
+});
+let rows=Object.values(latest).sort(function(a,b){return a.subject.localeCompare(b.subject);});
+let html="",sum=0;
+rows.forEach(function(r){
+sum+=r.total;
+let level,remark;
+if(r.total>=80){level="A";remark="Excellent";}
+else if(r.total>=70){level="B";remark="Very Good";}
+else if(r.total>=60){level="C";remark="Good";}
+else if(r.total>=50){level="D";remark="Fair";}
+else{level="E";remark="Needs Help";}
+html+="<tr><td>"+r.subject+"</td><td>"+r.ca+"</td><td>"+r.exam+"</td><td>"+r.total+"</td><td>"+level+"</td><td>"+remark+"</td><td>"+(r.teacher_name||"-")+"</td></tr>";
+});
+document.getElementById("rows").innerHTML=html;
+document.getElementById("info").innerHTML="<b>Name:</b> "+learner.toUpperCase()+" &nbsp; <b>Class:</b> "+className+" &nbsp; <b>Term:</b> "+term+" &nbsp; <b>Year:</b> "+year;
+let avg=sum/rows.length;
+document.getElementById("average").innerText="Average: "+avg.toFixed(1)+"%";
+document.getElementById("result").innerText=avg>=70?"Result 1":avg>=50?"Result 2":"Result 3";
+}
+</script>
+</body>
+</html>
