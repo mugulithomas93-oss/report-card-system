@@ -5,7 +5,7 @@
 <title>St. Joseph's Kigando Report System</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:Arial;background:#eee;margin:0}
 .card{background:#fff;max-width:900px;margin:auto;padding:8px;border:2px solid #222}
 h2,h3,p{text-align:center;margin:5px}
@@ -65,9 +65,9 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="rTerm" value="3">
 <label>Year</label><input id="rYear" value="2026">
-<label>Next Term Begins</label><input id="nextTerm" placeholder="e.g. 02 Feb 2027">
-<label>Next Term Fees</label><input id="fees" placeholder="e.g. UGX 450,000">
-<label>Outstanding Balance</label><input id="balance" placeholder="e.g. UGX 0">
+<label>Next Term Begins</label><input id="nextTerm" value="02 February 2027">
+<label>Next Term Fees</label><input id="fees" value="UGX 370,000">
+<label>Outstanding Balance</label><input id="balance" value="UGX 0">
 <button onclick="loadReport()">Load Report</button>
 </div>
 <h2>ST. JOSEPH'S SECONDARY SCHOOL, KIGANDO</h2>
@@ -92,7 +92,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p class="left">Class Teacher: __________________ Signature: __________________</p>
 <p class="left" id="htRemark"><b>Headteacher Comment:</b> ________________________________</p>
 <p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>
-<p><img id="qr" width="110" height="110" alt=""></p>
+<p><img id="qr" width="90" height="90" alt=""></p>
 <p style="font-size:11px">Scan to verify this report. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
@@ -164,8 +164,9 @@ $('learner').value=name;
 let mine=res.data.filter(r=>r.learner_name.toUpperCase()==name);
 let latest={};mine.forEach(r=>{if(!latest[r.subject])latest[r.subject]=r;});
 let data=Object.values(latest).sort((a,b)=>a.subject.localeCompare(b.subject));
-let html='',sum=0,counts={A:5,B:4,C:3,D:2,E:0};
-data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
+let html='',sum=0;
+let counts={A:0,B:0,C:0,D:0,E:0};
+data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]=counts[info[0]]+1;
 html+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td><b>'+info[0]+'</b></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
 $('rows').innerHTML=html;
 $('info').innerHTML='<b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+$('rClass').value+' &nbsp; <b>Term:</b> '+$('rTerm').value+' &nbsp; <b>Year:</b> '+$('rYear').value;
@@ -189,9 +190,10 @@ if(!byLearner[key].subjects[r.subject])byLearner[key].subjects[r.subject]=r.tota
 let ranking=Object.values(byLearner).map(x=>{
 let vals=Object.values(x.subjects);
 return {name:x.name,count:vals.length,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
-}).filter(x=>x.count>=5).sort((a,b)=>b.avg-a.avg);
+}).sort((a,b)=>b.avg-a.avg);
 let pos=ranking.findIndex(x=>x.name==name)+1;
-$('position').innerText=pos>0?pos+' / '+ranking.length:'Incomplete';
+let complete=ranking.filter(x=>x.count>=5).length;
+$('position').innerText=data.length<5?'Incomplete':pos+' / '+ranking.length+(complete<ranking.length?' *':'');
 let qrText="St Joseph's Kigando | "+name+" | "+$('rClass').value+" Term "+$('rTerm').value+" "+$('rYear').value+" | Average "+avg.toFixed(1)+"% | "+$('result').innerText;
 $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(qrText);
 }
