@@ -17,8 +17,9 @@ input,select{padding:9px;width:100%;margin:4px 0 10px}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px}
 .blue{background:#1450a0}
 .tabs{display:flex;gap:6px}
-.row{display:flex;gap:5px}
-.row input{margin:3px 0}
+.row{display:flex;gap:5px;align-items:center;border-bottom:1px solid #ddd;padding:2px 0}
+.row .name{flex:2;font-size:12px;font-weight:bold}
+.row input{flex:1;margin:3px 0;padding:8px 4px}
 .left{text-align:left}
 @media print{button,.search,.tabs,#entry{display:none}body{background:#fff;margin:0}.card{border:0}}
 </style>
@@ -29,13 +30,12 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <button class="blue" onclick="show('entry')">Teacher Entry</button>
 <button onclick="show('report')">Learner Report</button>
 </div>
-
 <datalist id="names"></datalist>
 
 <div id="entry">
 <h3>TEACHER SCORE ENTRY</h3>
 <label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas">
-<label>Class</label><select id="eClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Class</label><select id="eClass" onchange="loadClassList()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
 <select id="subject">
 <option>English Language</option><option>Mathematics</option><option>Biology</option>
@@ -47,8 +47,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 </select>
 <label>Term</label><input id="eTerm" value="3">
 <label>Year</label><input id="eYear" value="2026">
+<p><b>No. Learner Name &nbsp; AOI /20 &nbsp; EOT /80</b></p>
 <div id="learners"></div>
-<button class="blue" onclick="addRow()">+ Add Learner</button>
 <button onclick="saveAll()">Save All Scores</button>
 <p id="msg"></p>
 </div>
@@ -56,7 +56,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div id="report" style="display:none">
 <div class="search">
 <h3>SEARCH LEARNER REPORT</h3>
-<label>Learner Name</label><input id="learner" list="names" placeholder="Start typing Kasumba...">
+<label>Learner Name</label><input id="learner" list="names" placeholder="Start typing KASUMBA...">
 <label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="rTerm" value="3">
 <label>Year</label><input id="rYear" value="2026">
@@ -67,7 +67,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p id="info"><b>Name:</b> -</p>
 <table>
 <colgroup><col style="width:26%"><col style="width:11%"><col style="width:13%"><col style="width:12%"><col style="width:10%"><col style="width:18%"><col style="width:10%"></colgroup>
-<tr><th>Subject</th><th>CA /20</th><th>Exam /80</th><th>Total %</th><th>Level</th><th>Remark</th><th>Tr.</th></tr>
+<tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Remark</th><th>Tr.</th></tr>
 <tbody id="rows"><tr><td colspan="7">Search learner above</td></tr></tbody>
 </table>
 <h3 id="average">Average: -</h3>
@@ -81,38 +81,58 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
 const $=id=>document.getElementById(id);
+const classLists={
+"S.2":["AKANKWASA IRENE","ALINAITWE ROBINSON","AINEMBABAZI ROSEMARY","BIIRA MEDRINE","BUKENYA VICENT","BYARUHANGA AMON","BYARUHANGA EVANS","IRANKUNDA FAITH","KABUGO SULAIT","KAGULIRE JONATHAN","KASUMBA MARTIN","KATEREGA TIMOTHY","KAAYA NICHOLAS","KIRABO ANGELLA","KISEKKA DENIS","KIMULI RAJAB","KINTU RABISON","LUGAYIZI KEVIN","LUNKUSE MARIAM","MBABAZI ANNET","MAGUMBA ERIC","MAKANGA THOMAS","MANIRAGABA PIUS","MIRIMU ALEX","MIREMbe PASKLEN".toUpperCase(),"MBABAZI CHRISTINE","MUBIRU SIMON PETER","MUGWANYA MARVIN","MULO PAUL TRAVOR","MUTEBI HABIBU","MUTONI PROSPER","NABUGUZI CHRISTINE","NABUUFU SCOVIA","NAGAWA FLORENCE","NAJJUUKO BEATRICE","NAKALEMA CHRISTINE","NAKALEMA JANE","NAKALEMBE FLAVIA","NAKANJAKO SHIRAT","NAKATEREGGA DOREEN","NAKASUMBA OLIVER","NAKATO FAHIMAH","NAKIBUULE CATHERINE","NALUBEGA ESTHER","NALUBEGA EVA","NALUBEGA PROSCOVIA","NALUBAALE FATUMAH","NALWEYISO CAROL","NAMAGANDA BETTY","NAMATOVU JACKLINE","NAMUGAMBE HELLEN","NAMUGENYI KELVIN","NAMUGOOMA FARIDAH","NAMBALIRWA HARRIET","NANDERE SAMUEL","NANFUKA JACKIE EVELYN","NANTEZA SHARIFAH","NANYANZI ANGEL","NANZIRI PAULINE","NASHEMEZA JANET","NZAYISENGA VENOCITY","NIMUSIIMA PRAISE","NSUBUGA VINCENT","NSUNGWA PEACE","OWOMUGISHA JORDAN","SENTAMU DAN","SSEBBANDEKE RYAN","SSALI JEREMIAH","SSEBUNYA TENDO","SSEKITO FAUZAN","SSEMUGA JUDE","SSEBUGUZI CALVIN","TUKAMUSHABA ANDREW","TUMUSIIME GODFREY","TUMWESIGE BRIAN","TUYIMBAZE JANE","UWINJENEYE JEMIMAH","WASWA ENOCK","NABWAMI SHERITAH","YIKPARWOTH MARY IMMACULATE","NAKIGOZI NABIIRAH","LUKWAGO NAJIBU","BYAMUGISHA WILLIAM","NABBUMBA JACKLINE","BAKURUMPAGI JOSEPH","SSENYONJO DENIS"]
+};
 function show(id){$('entry').style.display=id=='entry'?'block':'none';$('report').style.display=id=='report'?'block':'none';loadNames();}
-function addRow(){let d=document.createElement('div');d.className='row';d.innerHTML='<input class="name" list="names" placeholder="Learner name"><input class="ca" type="number" placeholder="CA /20"><input class="exam" type="number" placeholder="Exam /80">';$('learners').appendChild(d);}
-for(let i=0;i<5;i++)addRow();
+function loadClassList(){
+let list=classLists[$('eClass').value]||[];
+$('learners').innerHTML='';
+if(!list.length){for(let i=0;i<5;i++)addBlankRow();loadNames();return;}
+list.forEach((name,i)=>{
+let d=document.createElement('div');d.className='row';
+d.innerHTML='<div class="name">'+(i+1)+'. '+name+'</div><input class="ca" type="number" placeholder="AOI"><input class="exam" type="number" placeholder="EOT">';
+d.dataset.name=name;$('learners').appendChild(d);
+});
+loadNames();
+}
+function addBlankRow(){
+let d=document.createElement('div');d.className='row';
+d.innerHTML='<input class="nameInput" list="names" placeholder="Learner name" style="flex:2"><input class="ca" type="number" placeholder="AOI"><input class="exam" type="number" placeholder="EOT">';
+$('learners').appendChild(d);
+}
 async function loadNames(){
 let cls=$('report').style.display=='none'?$('eClass').value:$('rClass').value;
+let list=classLists[cls]||[];
 let res=await db.from('scores').select('learner_name').eq('class_name',cls);
-if(res.error)return;
-let unique=[...new Set(res.data.map(r=>r.learner_name))].sort();
+let dbNames=res.error?[]:res.data.map(r=>r.learner_name.toUpperCase());
+let unique=[...new Set([...list,...dbNames])].sort();
 $('names').innerHTML=unique.map(n=>'<option value="'+n+'">').join('');
 }
-loadNames();
+loadClassList();
 async function saveAll(){
 let data=[],bad='';
 document.querySelectorAll('#learners .row').forEach(r=>{
-let n=r.querySelector('.name').value.trim(),ca=+r.querySelector('.ca').value,ex=+r.querySelector('.exam').value;
-if(!n)return;
+let nameInput=r.querySelector('.nameInput');
+let n=r.dataset.name||(nameInput?nameInput.value.trim().toUpperCase():'');
+let caText=r.querySelector('.ca').value,exText=r.querySelector('.exam').value;
+if(!n||(caText===''&&exText===''))return;
+let ca=+caText||0,ex=+exText||0;
 if(ca<0||ca>20||ex<0||ex>80)bad=n;
 data.push({learner_name:n,class_name:$('eClass').value,subject:$('subject').value,term:$('eTerm').value,year:$('eYear').value,ca:ca,exam:ex,total:ca+ex,teacher_name:$('teacher').value.trim()});
 });
-if(bad){alert('Check scores for '+bad+'. CA must be 0-20, Exam 0-80');return;}
-if(!data.length){alert('Enter learners');return;}
+if(bad){alert('Check scores for '+bad+'. AOI must be 0-20, EOT 0-80');return;}
+if(!data.length){alert('Enter at least one learner score');return;}
 let res=await db.from('scores').insert(data);
 $('msg').innerText=res.error?res.error.message:'Saved '+data.length+' scores ✅';
-loadNames();
 }
 function initials(name){return (name||'-').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase();}
 async function loadReport(){
-let name=$('learner').value.trim();
+let name=$('learner').value.trim().toUpperCase();
 let res=await db.from('scores').select('*').eq('class_name',$('rClass').value).eq('term',$('rTerm').value).eq('year',$('rYear').value).order('created_at',{ascending:false});
 if(res.error){alert(res.error.message);return;}
-let mine=res.data.filter(r=>r.learner_name.toLowerCase()==name.toLowerCase());
-if(!mine.length){alert('No scores found. Check spelling, class, term');return;}
+let mine=res.data.filter(r=>r.learner_name.toUpperCase()==name);
+if(!mine.length){alert('No scores found for '+name);return;}
 let latest={};mine.forEach(r=>{if(!latest[r.subject])latest[r.subject]=r;});
 let data=Object.values(latest).sort((a,b)=>a.subject.localeCompare(b.subject));
 let html='',sum=0;
@@ -121,22 +141,22 @@ let l=r.total>=80?'A':r.total>=70?'B':r.total>=60?'C':r.total>=50?'D':'E';
 let rem=r.total>=80?'Excellent':r.total>=70?'Very Good':r.total>=60?'Good':r.total>=50?'Fair':'Needs Help';
 html+='<tr><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td>'+l+'</td><td>'+rem+'</td><td>'+initials(r.teacher_name)+'</td></tr>';});
 $('rows').innerHTML=html;
-$('info').innerHTML='<b>Name:</b> '+name.toUpperCase()+' &nbsp; <b>Class:</b> '+$('rClass').value+' &nbsp; <b>Term:</b> '+$('rTerm').value+' &nbsp; <b>Year:</b> '+$('rYear').value;
+$('info').innerHTML='<b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+$('rClass').value+' &nbsp; <b>Term:</b> '+$('rTerm').value+' &nbsp; <b>Year:</b> '+$('rYear').value;
 let avg=sum/data.length;
 $('average').innerText='Average: '+avg.toFixed(1)+'%';
 $('result').innerText=avg>=70?'Result 1':avg>=50?'Result 2':'Result 3';
 $('ctRemark').innerHTML='<b>Class Teacher Remark:</b> '+(avg>=80?'Excellent performance, keep it up.':avg>=70?'Very good performance, aim higher.':avg>=60?'Good performance, work harder.':avg>=50?'Fair performance, more effort needed.':'More effort and support needed.');
 let byLearner={};
 res.data.forEach(r=>{
-let key=r.learner_name.toLowerCase();
-if(!byLearner[key])byLearner[key]={name:r.learner_name,subjects:{}};
+let key=r.learner_name.toUpperCase();
+if(!byLearner[key])byLearner[key]={name:key,subjects:{}};
 if(!byLearner[key].subjects[r.subject])byLearner[key].subjects[r.subject]=r.total;
 });
 let ranking=Object.values(byLearner).map(x=>{
 let vals=Object.values(x.subjects);
 return {name:x.name,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
 }).sort((a,b)=>b.avg-a.avg);
-let pos=ranking.findIndex(x=>x.name.toLowerCase()==name.toLowerCase())+1;
+let pos=ranking.findIndex(x=>x.name==name)+1;
 $('position').innerText='Position: '+pos+' out of '+ranking.length;
 }
 </script>
