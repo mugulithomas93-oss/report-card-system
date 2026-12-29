@@ -5,14 +5,20 @@
 <title>Saazi Report System</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial;background:#eee;margin:8px}
-.card{background:#fff;max-width:900px;margin:auto;padding:14px;border:2px solid #222}
-h2,h3,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{border:1px solid #333;padding:5px;text-align:center}th{background:#d9e2f3}
+*{box-sizing:border-box}
+body{font-family:Arial;background:#eee;margin:0}
+.card{background:#fff;max-width:900px;margin:auto;padding:8px;border:2px solid #222}
+h2,h3,p{text-align:center;margin:5px}
+table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;word-wrap:break-word}
+th,td{border:1px solid #333;padding:4px 2px;text-align:center}
+th{background:#d9e2f3}
 td:first-child{text-align:left;font-weight:bold}
 input,select{padding:9px;width:100%;margin:4px 0 10px}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px}
-.blue{background:#1450a0}.tabs{display:flex;gap:6px}.row{display:flex;gap:5px}.row input{margin:3px 0}
+.blue{background:#1450a0}
+.tabs{display:flex;gap:6px}
+.row{display:flex;gap:5px}
+.row input{margin:3px 0}
 .left{text-align:left}
 @media print{button,.search,.tabs,#entry{display:none}body{background:#fff;margin:0}.card{border:0}}
 </style>
@@ -49,8 +55,11 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <h2>SAAZI SECONDARY SCHOOL</h2>
 <p>End of Term Report Card</p>
 <p id="info"><b>Name:</b> -</p>
-<table><tr><th>Subject</th><th>CA /20</th><th>Exam /80</th><th>Total %</th><th>Level</th><th>Remark</th><th>Tr.</th></tr>
-<tbody id="rows"><tr><td colspan="7">Search learner above</td></tr></tbody></table>
+<table>
+<colgroup><col style="width:26%"><col style="width:11%"><col style="width:13%"><col style="width:12%"><col style="width:10%"><col style="width:18%"><col style="width:10%"></colgroup>
+<tr><th>Subject</th><th>CA /20</th><th>Exam /80</th><th>Total %</th><th>Level</th><th>Remark</th><th>Tr.</th></tr>
+<tbody id="rows"><tr><td colspan="7">Search learner above</td></tr></tbody>
+</table>
 <h3 id="average">Average: -</h3>
 <h3 id="position">Position: -</h3>
 <h3 id="result">Result: -</h3>
@@ -94,7 +103,6 @@ $('info').innerHTML='<b>Name:</b> '+name.toUpperCase()+' &nbsp; <b>Class:</b> '+
 let avg=sum/data.length;
 $('average').innerText='Average: '+avg.toFixed(1)+'%';
 $('result').innerText=avg>=70?'Result 1':avg>=50?'Result 2':'Result 3';
-// Position: latest score per learner per subject, then average
 let byLearner={};
 res.data.forEach(r=>{
 let key=r.learner_name.toLowerCase();
