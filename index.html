@@ -30,11 +30,21 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <button onclick="show('report')">Learner Report</button>
 </div>
 
+<datalist id="names"></datalist>
+
 <div id="entry">
 <h3>TEACHER SCORE ENTRY</h3>
 <label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas">
-<label>Class</label><select id="eClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Subject</label><input id="subject" placeholder="Geography">
+<label>Class</label><select id="eClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Subject</label>
+<select id="subject">
+<option>English Language</option><option>Mathematics</option><option>Biology</option>
+<option>Chemistry</option><option>Physics</option><option selected>Geography</option>
+<option>History</option><option>Christian Religious Education</option>
+<option>Information and Communication Technology</option><option>Agriculture</option>
+<option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option>
+<option>Art and Design</option><option>Physical Education</option><option>Music</option>
+</select>
 <label>Term</label><input id="eTerm" value="3">
 <label>Year</label><input id="eYear" value="2026">
 <div id="learners"></div>
@@ -46,8 +56,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div id="report" style="display:none">
 <div class="search">
 <h3>SEARCH LEARNER REPORT</h3>
-<label>Learner Name</label><input id="learner" placeholder="Kasumba Martin">
-<label>Class</label><select id="rClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Learner Name</label><input id="learner" list="names" placeholder="Start typing Kasumba...">
+<label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="rTerm" value="3">
 <label>Year</label><input id="rYear" value="2026">
 <button onclick="loadReport()">Load Report</button>
@@ -63,7 +73,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <h3 id="average">Average: -</h3>
 <h3 id="position">Position: -</h3>
 <h3 id="result">Result: -</h3>
-<p class="left"><b>Class Teacher Remark:</b> ________________________________</p>
+<p class="left" id="ctRemark"><b>Class Teacher Remark:</b> ________________________________</p>
 <p class="left"><b>Headteacher Remark:</b> ________________________________</p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
@@ -71,18 +81,30 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
 const $=id=>document.getElementById(id);
-function show(id){$('entry').style.display=id=='entry'?'block':'none';$('report').style.display=id=='report'?'block':'none';}
-function addRow(){let d=document.createElement('div');d.className='row';d.innerHTML='<input class="name" placeholder="Learner name"><input class="ca" type="number" placeholder="CA /20"><input class="exam" type="number" placeholder="Exam /80">';$('learners').appendChild(d);}
+function show(id){$('entry').style.display=id=='entry'?'block':'none';$('report').style.display=id=='report'?'block':'none';loadNames();}
+function addRow(){let d=document.createElement('div');d.className='row';d.innerHTML='<input class="name" list="names" placeholder="Learner name"><input class="ca" type="number" placeholder="CA /20"><input class="exam" type="number" placeholder="Exam /80">';$('learners').appendChild(d);}
 for(let i=0;i<5;i++)addRow();
+async function loadNames(){
+let cls=$('report').style.display=='none'?$('eClass').value:$('rClass').value;
+let res=await db.from('scores').select('learner_name').eq('class_name',cls);
+if(res.error)return;
+let unique=[...new Set(res.data.map(r=>r.learner_name))].sort();
+$('names').innerHTML=unique.map(n=>'<option value="'+n+'">').join('');
+}
+loadNames();
 async function saveAll(){
-let data=[];
+let data=[],bad='';
 document.querySelectorAll('#learners .row').forEach(r=>{
 let n=r.querySelector('.name').value.trim(),ca=+r.querySelector('.ca').value,ex=+r.querySelector('.exam').value;
-if(n)data.push({learner_name:n,class_name:$('eClass').value,subject:$('subject').value.trim(),term:$('eTerm').value,year:$('eYear').value,ca:ca,exam:ex,total:ca+ex,teacher_name:$('teacher').value.trim()});
+if(!n)return;
+if(ca<0||ca>20||ex<0||ex>80)bad=n;
+data.push({learner_name:n,class_name:$('eClass').value,subject:$('subject').value,term:$('eTerm').value,year:$('eYear').value,ca:ca,exam:ex,total:ca+ex,teacher_name:$('teacher').value.trim()});
 });
-if(!data.length||!$('subject').value.trim()){alert('Enter subject and learners');return;}
+if(bad){alert('Check scores for '+bad+'. CA must be 0-20, Exam 0-80');return;}
+if(!data.length){alert('Enter learners');return;}
 let res=await db.from('scores').insert(data);
 $('msg').innerText=res.error?res.error.message:'Saved '+data.length+' scores ✅';
+loadNames();
 }
 function initials(name){return (name||'-').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase();}
 async function loadReport(){
@@ -103,6 +125,7 @@ $('info').innerHTML='<b>Name:</b> '+name.toUpperCase()+' &nbsp; <b>Class:</b> '+
 let avg=sum/data.length;
 $('average').innerText='Average: '+avg.toFixed(1)+'%';
 $('result').innerText=avg>=70?'Result 1':avg>=50?'Result 2':'Result 3';
+$('ctRemark').innerHTML='<b>Class Teacher Remark:</b> '+(avg>=80?'Excellent performance, keep it up.':avg>=70?'Very good performance, aim higher.':avg>=60?'Good performance, work harder.':avg>=50?'Fair performance, more effort needed.':'More effort and support needed.');
 let byLearner={};
 res.data.forEach(r=>{
 let key=r.learner_name.toLowerCase();
