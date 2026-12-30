@@ -39,7 +39,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 .tabs button{font-size:11px;padding:11px 1px;flex:1;min-width:30%}
 .row{display:flex;gap:5px;align-items:center;border-bottom:1px solid #ddd;padding:2px 0;font-family:Arial}
 .row .name{flex:2;font-size:12px;font-weight:bold}
-.row input{flex:1;margin:3px 0;padding:8px 4px}
+.row input,.row select{flex:1;margin:3px 0;padding:8px 4px}
 .left{text-align:left}
 .summary{display:flex;gap:5px;margin:7px 0}
 .box{flex:1;border:1px solid #b8860b;border-top:4px solid #6e1423;background:#fff8e6;padding:5px;text-align:center;font-size:11px;border-radius:6px}
@@ -279,7 +279,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 </div>
 
 <div id="register" style="display:none">
-<h3>LEARNER REGISTER</h3>
+<h3>LEARNER REGISTER - SINGLE</h3>
 <p>Login required to save. Details auto-fill on report cards.</p>
 <label>Learner Name</label><input id="regName" list="names" placeholder="KASUMBA MARTIN">
 <label>Class</label><select id="regClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
@@ -298,6 +298,18 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <tr><th>Learner</th><th>Adm No</th><th>Gender</th><th>Stream</th><th>Conduct / Days</th></tr>
 <tbody id="regRows"><tr><td colspan="5">Load register above</td></tr></tbody>
 </table>
+
+<h3>BULK REGISTER ENTRY</h3>
+<p>Whole class list. Fill Adm No, Gender, Days. Stream and Conduct below apply to all.</p>
+<label>Bulk Class</label><select id="bulkClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Stream for All</label><input id="bulkStream" value="East">
+<label>Conduct for All</label>
+<select id="bulkConduct"><option>Very Good</option><option selected>Good</option><option>Fair</option><option>Needs Improvement</option></select>
+<button class="blue" onclick="loadBulkRegister()">Load Class List</button>
+<p><b>Learner Name &nbsp; Adm No &nbsp; Gender &nbsp; Days</b></p>
+<div id="bulkRows"></div>
+<button onclick="saveBulkRegister()">Save All Register</button>
+<p id="bulkMsg"></p>
 </div>
 </div>
 <script>
@@ -640,6 +652,43 @@ let register=await fetchRegister($('regClass').value);
 let list=Object.values(register).sort((a,b)=>a.learner_name.localeCompare(b.learner_name));
 $('regRows').innerHTML=list.map(r=>'<tr><td>'+r.learner_name+'</td><td>'+(r.adm_no||'')+'</td><td>'+(r.gender||'')+'</td><td>'+(r.stream||'')+'</td><td>'+(r.conduct||'')+' / '+(r.days_present||'')+' days</td></tr>').join('')||'<tr><td colspan="5">No learners in register yet</td></tr>';
 $('regMsg').innerText='Register learners: '+list.length;
+}
+function loadBulkRegister(){
+let list=classLists[$('bulkClass').value]||[];
+$('bulkRows').innerHTML='';
+list.forEach((name,i)=>{
+let d=document.createElement('div');d.className='row bulkRow';
+d.dataset.name=name;
+d.innerHTML='<div class="name">'+(i+1)+'. '+name+'</div><input class="bulkAdm" placeholder="Adm No"><select class="bulkGender"><option value="">Gender</option><option>Male</option><option>Female</option></select><input class="bulkDays" type="number" placeholder="Days">';
+$('bulkRows').appendChild(d);
+});
+$('bulkMsg').innerText='Loaded '+list.length+' learners. Fill Adm, Gender, Days, then Save All Register below.';
+}
+async function saveBulkRegister(){
+await checkLogin();
+if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+let data=[];
+document.querySelectorAll('.bulkRow').forEach(r=>{
+let adm=r.querySelector('.bulkAdm').value.trim();
+let gender=r.querySelector('.bulkGender').value;
+let days=r.querySelector('.bulkDays').value;
+if(!adm&&!gender&&!days)return;
+data.push({
+learner_name:r.dataset.name,
+class_name:$('bulkClass').value,
+adm_no:adm,
+gender:gender,
+stream:$('bulkStream').value.trim(),
+conduct:$('bulkConduct').value,
+days_present:days?+days:null
+});
+});
+if(!data.length){alert('Fill at least one learner row');return;}
+let res=await db.from('learners').insert(data);
+if(res.error){alert(res.error.message);return;}
+$('bulkMsg').innerText='Saved '+data.length+' learners to Register ✅';
+$('regClass').value=$('bulkClass').value;
+loadRegister();
 }
 </script>
 </body>
