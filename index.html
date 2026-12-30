@@ -69,6 +69,12 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Password</label><input id="password" type="password" placeholder="password">
 <button onclick="login()">Login</button>
 <button class="red" onclick="logout()">Logout</button>
+<h3>CHANGE MY PASSWORD</h3>
+<p>Login first with temporary password, then set your private password.</p>
+<label>New Password</label><input id="newPassword" type="password" placeholder="At least 6 characters">
+<label>Confirm New Password</label><input id="confirmPassword" type="password" placeholder="Type new password again">
+<button class="blue" onclick="changePassword()">Change My Password</button>
+<p id="passwordMsg"></p>
 </div>
 <div class="tabs">
 <button class="blue" onclick="show('entry')">Entry</button>
@@ -343,6 +349,18 @@ if(res.error){alert(res.error.message);return;}
 await checkLogin();alert('Login successful ✅');
 }
 async function logout(){await db.auth.signOut();await checkLogin();alert('Logged out');}
+async function changePassword(){
+if(!await requireLogin())return;
+let newPass=$('newPassword').value;
+let confirmPass=$('confirmPassword').value;
+if(newPass.length<6){alert('New password must be at least 6 characters');return;}
+if(newPass!==confirmPass){alert('New password and confirm password do not match');return;}
+let res=await db.auth.updateUser({password:newPass});
+if(res.error){alert(res.error.message);return;}
+$('newPassword').value='';$('confirmPassword').value='';
+$('passwordMsg').innerText='Password changed successfully ✅ Use new password next login.';
+alert('Password changed successfully ✅');
+}
 const allSubjects=["English Language","Mathematics","Biology","Chemistry","Physics","Geography","History","CRE","ICT","Agriculture","Luganda","Kiswahili","Entrepreneurship","Art and Design","Physical Education","Music"];
 const classLists={
 "S.1":["NAKIMERA VANESA","NAKASAGGA ELIZABETH","TURIZIAH MARIAM","HOPE CATRINAH","NASSIWA NORAH","KISUULE EDWARD","BABIRYE TRACY","NAKIBUULE JESCA","NABULYA AGNES","NANZIRI KUDRA","TWINOMUJUNI SAM","SSE KAMALA RAHAB".replace(" ",""),"KAKEESI PATRICK","LUTIMA TRAVOUR","NATULINDA GERALD","MUKANGUZI ALOYSIOUS","MATOVU SIMON","NAKAGGWA YASINTA","MUGISHA DAVID","ZUENA MARY CAROL","NAJJUMA MARY GLADYS","KAVUMA FRED","SSENYINGO EDWARD","ABDUL KALIMU KALUNDA","NAMATANJA CATHERINE","SSENTEZA ISAAC","ZZIKIA EDRINE","KULUMBA GERALD","NANFUKA PIONAH","NABUNYA ROBINAH","NAKASAANA IRENE","NAKANKWAGI BENITAH","NAGYOPE KABULUKU JOSEPH","KASOKA JACKSON","BUKIRWA MARY KEVIN","NAKYAMBADDE DOREEN","NAMANDE OLIVER","MUHUMUZA FRANK","SSENINDE RONALD","MAKANGA JOSHUA","MBABAZI LETICIA","TUKAMUHEBWA PAUL","NAKATO BENITA","NAMAKULA GLORIA","NAMATOVU IRENE","MUTABAAZI MIKE","NANNYONGA REGINAH","OGEMA SAMUEL","KIFUKO RACHEAL","LUTALO JOLAM","TUMUKUNDE FRANK","YAMULEMYE THIERY","NABAKWEESI MEBLE","JOUKO INNOCENT","NALUNKUUMA IRENE","MUSIIMIRE FREDRICK","SSEMITINGO KEGAN","MAKWEJJE EDRINE","NAMWANJE CHRISTINE BABIRYE","SSENTONDO EDWARD","NAKIMERA MARY","NALUTAAYA JACKLINE","OTUKEI JOSHUA","SSEMP IJJA IDDI SHAFIK".replace(" ",""),"NASJAKA MARIA MEDRINE","ATUHAIRE FLORENCE"],
