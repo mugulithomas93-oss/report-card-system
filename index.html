@@ -169,7 +169,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 
 <div id="printall" style="display:none">
 <div class="search">
-<h3>PRINT ALL CLASS REPORTS</h3>
+<h3>PRINT ALL CLASS REPORTS - ADMIN ONLY</h3>
 <p>Learner details auto-fill from Register.</p>
 <label>Class</label><select id="pClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Stream</label><input id="pStream" placeholder="Default stream if not in Register">
@@ -221,7 +221,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 
 <div id="manage" style="display:none">
 <h3>EDIT / RENAME / DELETE SCORE</h3>
-<p>Login required. Search learner, leave subject as All Subjects to see everything.</p>
+<p>Edit: all teachers. Rename and Delete: admin only.</p>
 <label>Learner Name</label><input id="dLearner" list="names" placeholder="NANTEZA SHARIFAH">
 <label>Class</label><select id="dClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
@@ -280,8 +280,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 </div>
 
 <div id="backup" style="display:none">
-<h3>BACKUP EXPORT - EXCEL CSV</h3>
-<p>Login required. Download scores file for safety.</p>
+<h3>BACKUP EXPORT - ADMIN ONLY</h3>
+<p>Download scores file for safety.</p>
 <label>Class</label>
 <select id="bClass">
 <option value="">All Classes</option>
@@ -294,8 +294,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 </div>
 
 <div id="register" style="display:none">
-<h3>LEARNER REGISTER - SINGLE</h3>
-<p>Login required. Details auto-fill on report cards.</p>
+<h3>LEARNER REGISTER - ADMIN ONLY</h3>
+<p>Details auto-fill on report cards.</p>
 <label>Learner Name</label><input id="regName" list="names" placeholder="KASUMBA MARTIN">
 <label>Class</label><select id="regClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Admission No</label><input id="regAdm" placeholder="2026/045">
@@ -314,7 +314,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <tbody id="regRows"><tr><td colspan="5">Load register above</td></tr></tbody>
 </table>
 
-<h3>BULK REGISTER ENTRY</h3>
+<h3>BULK REGISTER ENTRY - ADMIN ONLY</h3>
 <p>Whole class list. Fill Adm No, Gender, Days. Stream and Conduct below apply to all.</p>
 <label>Bulk Class</label><select id="bulkClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Stream for All</label><input id="bulkStream" value="East">
@@ -330,11 +330,15 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
 const $=id=>document.getElementById(id);
+const adminEmails=["mugulithomas93@gmail.com"];
 let currentUser=null,manageRows=[];
+function isAdmin(){
+return currentUser&&adminEmails.includes(currentUser.email.toLowerCase());
+}
 async function checkLogin(){
 let res=await db.auth.getSession();
 currentUser=res.data.session?res.data.session.user:null;
-$('loginStatus').innerText=currentUser?'Logged in as '+currentUser.email+' ✅':'Teacher login required';
+$('loginStatus').innerText=currentUser?'Logged in as '+currentUser.email+' ✅ '+(isAdmin()?'ADMIN':'TEACHER'):'Teacher login required';
 return !!currentUser;
 }
 async function requireLogin(){
@@ -343,10 +347,16 @@ alert('Please login first. Learner marks are private.');
 window.scrollTo(0,0);
 return false;
 }
+async function requireAdmin(){
+if(!await requireLogin())return false;
+if(isAdmin())return true;
+alert('Admin only. Contact Muguli Thomas for this action.');
+return false;
+}
 async function login(){
 let res=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
 if(res.error){alert(res.error.message);return;}
-await checkLogin();alert('Login successful ✅');
+await checkLogin();alert('Login successful ✅ '+(isAdmin()?'ADMIN':'TEACHER'));
 }
 async function logout(){await db.auth.signOut();await checkLogin();alert('Logged out');}
 async function changePassword(){
@@ -567,7 +577,7 @@ let extras=extrasFromRegister(register[name],fallback);
 $('singleReport').innerHTML=reportHTML(name,latestFor(rows,name),$('rClass').value,$('rTerm').value,$('rYear').value,$('nextTerm').value,$('fees').value,$('balance').value,rankingFrom(rows),extras);
 }
 async function loadAllReports(){
-if(!await requireLogin())return;
+if(!await requireAdmin())return;
 let rows=await fetchClass($('pClass').value,$('pTerm').value,$('pYear').value);
 if(!rows)return;
 let ranking=rankingFrom(rows);
@@ -632,7 +642,7 @@ $('dMsg').innerText='Found '+manageRows.length+' score rows';
 $('dRows').innerHTML=manageRows.map((r,i)=>'<tr><td>'+r.learner_name+'</td><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><button class="small" onclick="editScore('+i+')">Edit</button><button class="small blue" onclick="renameScore('+i+')">Rename</button><button class="small red" onclick="deleteScore('+i+')">Delete</button></td></tr>').join('')||'<tr><td colspan="6">No scores found</td></tr>';
 }
 async function deleteScore(i){
-if(!await requireLogin())return;
+if(!await requireAdmin())return;
 let r=manageRows[i];
 if(!confirm('Delete '+r.learner_name+' '+r.subject+' total '+r.total+'?'))return;
 let res=await db.from('scores').delete().eq('id',r.id);
@@ -655,7 +665,7 @@ alert('Updated ✅ New total '+(ca+ex));
 loadManage();
 }
 async function renameScore(i){
-if(!await requireLogin())return;
+if(!await requireAdmin())return;
 let r=manageRows[i];
 let newName=prompt('Correct learner name for '+r.subject+' score',r.learner_name.toUpperCase());
 if(newName===null)return;
@@ -689,7 +699,7 @@ $('sSummary').innerHTML='<b>Subject Average:</b> '+(sum/data.length).toFixed(1)+
 }
 function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
 async function downloadBackup(){
-if(!await requireLogin())return;
+if(!await requireAdmin())return;
 let query=db.from('scores').select('*').eq('term',$('bTerm').value).eq('year',$('bYear').value).order('class_name').order('learner_name').order('subject');
 if($('bClass').value)query=query.eq('class_name',$('bClass').value);
 let res=await query;
@@ -707,7 +717,7 @@ document.body.appendChild(a);a.click();a.remove();
 $('bMsg').innerText='Downloaded '+res.data.length+' score rows ✅ Check Downloads folder';
 }
 async function saveLearner(){
-if(!await requireLogin())return;
+if(!await requireAdmin())return;
 let name=$('regName').value.trim().toUpperCase();
 if(!name){alert('Type learner name');return;}
 let data={
@@ -725,7 +735,7 @@ $('regMsg').innerText='Saved to Register ✅ '+name;
 loadRegister();
 }
 async function loadRegister(){
-if(!await requireLogin())return;
+if(!await requireAdmin())return;
 let register=await fetchRegister($('regClass').value);
 let list=Object.values(register).sort((a,b)=>a.learner_name.localeCompare(b.learner_name));
 $('regRows').innerHTML=list.map(r=>'<tr><td>'+r.learner_name+'</td><td>'+(r.adm_no||'')+'</td><td>'+(r.gender||'')+'</td><td>'+(r.stream||'')+'</td><td>'+(r.conduct||'')+' / '+(r.days_present||'')+' days</td></tr>').join('')||'<tr><td colspan="5">No learners in register yet</td></tr>';
@@ -743,7 +753,7 @@ $('bulkRows').appendChild(d);
 $('bulkMsg').innerText='Loaded '+list.length+' learners. Fill Adm, Gender, Days, then Save All Register below.';
 }
 async function saveBulkRegister(){
-if(!await requireLogin())return;
+if(!await requireAdmin())return;
 let data=[];
 document.querySelectorAll('.bulkRow').forEach(r=>{
 let adm=r.querySelector('.bulkAdm').value.trim();
