@@ -18,6 +18,7 @@ td:last-child{text-align:left}
 input,select{padding:9px;width:100%;margin:4px 0 10px}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px}
 .blue{background:#1450a0}
+.red{background:#b00020}
 .tabs{display:flex;gap:6px}
 .row{display:flex;gap:5px;align-items:center;border-bottom:1px solid #ddd;padding:2px 0}
 .row .name{flex:2;font-size:12px;font-weight:bold}
@@ -26,11 +27,20 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 .summary{display:flex;gap:5px;margin:8px 0}
 .box{flex:1;border:1px solid #999;padding:6px;text-align:center;font-size:11px}
 .box b{display:block;font-size:14px}
-@media print{button,.search,.tabs,#entry{display:none}body{background:#fff;margin:0}.card{border:0}}
+@media print{button,.search,.tabs,#entry,#loginBox{display:none}body{background:#fff;margin:0}.card{border:0}}
 </style>
 </head>
 <body>
 <div class="card">
+<div id="loginBox">
+<h3>ST. JOSEPH'S SECONDARY SCHOOL, KIGANDO</h3>
+<p class="motto">Curam Habe De Bono Nomine</p>
+<p id="loginStatus">Teacher login required to enter scores</p>
+<label>Email</label><input id="email" type="email" placeholder="teacher email">
+<label>Password</label><input id="password" type="password" placeholder="password">
+<button onclick="login()">Login</button>
+<button class="red" onclick="logout()">Logout</button>
+</div>
 <div class="tabs">
 <button class="blue" onclick="show('entry')">Teacher Entry</button>
 <button onclick="show('report')">Learner Report</button>
@@ -93,13 +103,25 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p class="left" id="htRemark"><b>Headteacher Comment:</b> ________________________________</p>
 <p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>
 <p><img id="qr" width="90" height="90" alt=""></p>
-<p style="font-size:11px">Scan to verify this report. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>
+<p style="font-size:11px">Scan to verify this report. * Provisional position, subjects still being entered. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
 </div>
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
 const $=id=>document.getElementById(id);
+let currentUser=null;
+async function checkLogin(){
+let res=await db.auth.getSession();
+currentUser=res.data.session?res.data.session.user:null;
+$('loginStatus').innerText=currentUser?'Logged in as '+currentUser.email+' ✅':'Teacher login required to enter scores';
+}
+async function login(){
+let res=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+if(res.error){alert(res.error.message);return;}
+await checkLogin();alert('Login successful ✅');
+}
+async function logout(){await db.auth.signOut();await checkLogin();alert('Logged out');}
 const classLists={
 "S.2":["AKANKWASA IRENE","ALINAITWE ROBINSON","AINEMBABAZI ROSEMARY","BIIRA MEDRINE","BUKENYA VICENT","BYARUHANGA AMON","BYARUHANGA EVANS","IRANKUNDA FAITH","KABUGO SULAIT","KAGULIRE JONATHAN","KASUMBA MARTIN","KATEREGA TIMOTHY","KAAYA NICHOLAS","KIRABO ANGELLA","KISEKKA DENIS","KIMULI RAJAB","KINTU RABISON","LUGAYIZI KEVIN","LUNKUSE MARIAM","MBABAZI ANNET","MAGUMBA ERIC","MAKANGA THOMAS","MANIRAGABA PIUS","MIRIMU ALEX","MIREMbe PASKLEN".toUpperCase(),"MBABAZI CHRISTINE","MUBIRU SIMON PETER","MUGWANYA MARVIN","MULO PAUL TRAVOR","MUTEBI HABIBU","MUTONI PROSPER","NABUGUZI CHRISTINE","NABUUFU SCOVIA","NAGAWA FLORENCE","NAJJUUKO BEATRICE","NAKALEMA CHRISTINE","NAKALEMA JANE","NAKALEMBE FLAVIA","NAKANJAKO SHIRAT","NAKATEREGGA DOREEN","NAKASUMBA OLIVER","NAKATO FAHIMAH","NAKIBUULE CATHERINE","NALUBEGA ESTHER","NALUBEGA EVA","NALUBEGA PROSCOVIA","NALUBAALE FATUMAH","NALWEYISO CAROL","NAMAGANDA BETTY","NAMATOVU JACKLINE","NAMUGAMBE HELLEN","NAMUGENYI KELVIN","NAMUGOOMA FARIDAH","NAMBALIRWA HARRIET","NANDERE SAMUEL","NANFUKA JACKIE EVELYN","NANTEZA SHARIFAH","NANYANZI ANGEL","NANZIRI PAULINE","NASHEMEZA JANET","NZAYISENGA VENOCITY","NIMUSIIMA PRAISE","NSUBUGA VINCENT","NSUNGWA PEACE","OWOMUGISHA JORDAN","SENTAMU DAN","SSEBBANDEKE RYAN","SSALI JEREMIAH","SSEBUNYA TENDO","SSEKITO FAUZAN","SSEMUGA JUDE","SSEBUGUZI CALVIN","TUKAMUSHABA ANDREW","TUMUSIIME GODFREY","TUMWESIGE BRIAN","TUYIMBAZE JANE","UWINJENEYE JEMIMAH","WASWA ENOCK","NABWAMI SHERITAH","YIKPARWOTH MARY IMMACULATE","NAKIGOZI NABIIRAH","LUKWAGO NAJIBU","BYAMUGISHA WILLIAM","NABBUMBA JACKLINE","BAKURUMPAGI JOSEPH","SSENYONJO DENIS"]
 };
@@ -128,8 +150,10 @@ let dbNames=res.error?[]:res.data.map(r=>r.learner_name.toUpperCase());
 let unique=[...new Set([...list,...dbNames])].sort();
 $('names').innerHTML=unique.map(n=>'<option value="'+n+'">').join('');
 }
-loadClassList();
+loadClassList();checkLogin();
 async function saveAll(){
+await checkLogin();
+if(!currentUser){alert('Please login first. Only teachers can save scores.');window.scrollTo(0,0);return;}
 let data=[],bad='';
 document.querySelectorAll('#learners .row').forEach(r=>{
 let nameInput=r.querySelector('.nameInput');
