@@ -179,9 +179,9 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 </div>
 
 <div id="manage" style="display:none">
-<h3>EDIT / DELETE WRONG SCORE</h3>
+<h3>EDIT / RENAME / DELETE SCORE</h3>
 <p>Login required. Search learner, leave subject as All Subjects to see everything.</p>
-<label>Learner Name</label><input id="dLearner" list="names" placeholder="KISEKA DENIS">
+<label>Learner Name</label><input id="dLearner" list="names" placeholder="NANTEZA SHARIFAH">
 <label>Class</label><select id="dClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
 <select id="dSubject">
@@ -457,7 +457,7 @@ let rows=await fetchClass($('dClass').value,$('dTerm').value,$('dYear').value);
 if(!rows)return;
 manageRows=rows.filter(r=>r.learner_name.toUpperCase().includes(typed)&&(!$('dSubject').value||r.subject==$('dSubject').value));
 $('dMsg').innerText='Found '+manageRows.length+' score rows';
-$('dRows').innerHTML=manageRows.map((r,i)=>'<tr><td>'+r.learner_name+'</td><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><button class="small" onclick="editScore('+i+')">Edit</button><button class="small red" onclick="deleteScore('+i+')">Delete</button></td></tr>').join('')||'<tr><td colspan="6">No scores found</td></tr>';
+$('dRows').innerHTML=manageRows.map((r,i)=>'<tr><td>'+r.learner_name+'</td><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><button class="small" onclick="editScore('+i+')">Edit</button><button class="small blue" onclick="renameScore('+i+')">Rename</button><button class="small red" onclick="deleteScore('+i+')">Delete</button></td></tr>').join('')||'<tr><td colspan="6">No scores found</td></tr>';
 }
 async function deleteScore(i){
 await checkLogin();
@@ -482,6 +482,20 @@ if(isNaN(ca)||isNaN(ex)||ca<0||ca>20||ex<0||ex>80){alert('AOI must be 0-20, EOT 
 let res=await db.from('scores').update({ca:ca,exam:ex,total:ca+ex}).eq('id',r.id);
 if(res.error){alert(res.error.message);return;}
 alert('Updated ✅ New total '+(ca+ex));
+loadManage();
+}
+async function renameScore(i){
+await checkLogin();
+if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+let r=manageRows[i];
+let newName=prompt('Correct learner name for '+r.subject+' score',r.learner_name.toUpperCase());
+if(newName===null)return;
+newName=newName.trim().toUpperCase();
+if(!newName){alert('Name cannot be empty');return;}
+let res=await db.from('scores').update({learner_name:newName}).eq('id',r.id);
+if(res.error){alert(res.error.message);return;}
+$('dLearner').value=newName;
+alert('Renamed ✅ '+newName);
 loadManage();
 }
 async function loadSubjectSheet(){
