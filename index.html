@@ -37,7 +37,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 .box{flex:1;border:1px solid #999;padding:6px;text-align:center;font-size:11px}
 .box b{display:block;font-size:14px}
 .oneReport{page-break-after:always;border-bottom:2px dashed #999;padding-bottom:20px;margin-bottom:20px}
-@media print{button,.search,.tabs,#entry,#loginBox,#manage{display:none}body{background:#fff;margin:0}.card{border:0}.oneReport{border:0;margin:0}}
+@media print{button,.search,.tabs,#entry,#loginBox,#manage,#backup{display:none}body{background:#fff;margin:0}.card{border:0}.oneReport{border:0;margin:0}}
 </style>
 </head>
 <body>
@@ -61,6 +61,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <button class="blue" onclick="show('checker')">Checker</button>
 <button onclick="show('manage')">Manage</button>
 <button class="blue" onclick="show('subjectsheet')">Subject</button>
+<button onclick="show('backup')">Backup</button>
 </div>
 <datalist id="names"></datalist>
 
@@ -236,6 +237,21 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p id="sSummary" class="left"></p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
+
+<div id="backup" style="display:none">
+<h3>BACKUP EXPORT - EXCEL CSV</h3>
+<p>Download scores file. Keep it in phone Downloads, send to Headteacher email / WhatsApp for safety.</p>
+<label>Class</label>
+<select id="bClass">
+<option value="">All Classes</option>
+<option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option>
+</select>
+<label>Term</label><input id="bTerm" value="3">
+<label>Year</label><input id="bYear" value="2026">
+<button onclick="downloadBackup()">Download Backup CSV</button>
+<p id="bMsg"></p>
+<p class="left"><b>Advice:</b> Download backup after every subject entry day, and before printing reports. File opens in Excel / Google Sheets.</p>
+</div>
 </div>
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
@@ -262,7 +278,7 @@ const classLists={
 "S.6":[]
 };
 function show(id){
-['entry','report','marksheet','printall','checker','manage','subjectsheet'].forEach(x=>$(x).style.display=x==id?'block':'none');
+['entry','report','marksheet','printall','checker','manage','subjectsheet','backup'].forEach(x=>$(x).style.display=x==id?'block':'none');
 loadNames();
 }
 function loadClassList(){
@@ -486,6 +502,24 @@ sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
 return '<tr><td>'+(i+1)+'</td><td>'+r.learner_name+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><b>'+info[0]+'</b> '+info[1]+'</td></tr>';
 }).join('');
 $('sSummary').innerHTML='<b>Subject Average:</b> '+(sum/data.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+data[0].learner_name+' ('+data[0].total+'%) &nbsp; <b>Lowest:</b> '+data[data.length-1].learner_name+' ('+data[data.length-1].total+'%)<br><b>Grade Summary:</b> A:'+counts.A+' B:'+counts.B+' C:'+counts.C+' D:'+counts.D+' E:'+counts.E+'<br><br>Subject Teacher: __________________ Signature: __________________';
+}
+function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+async function downloadBackup(){
+let query=db.from('scores').select('*').eq('term',$('bTerm').value).eq('year',$('bYear').value).order('class_name').order('learner_name').order('subject');
+if($('bClass').value)query=query.eq('class_name',$('bClass').value);
+let res=await query;
+if(res.error){alert(res.error.message);return;}
+if(!res.data.length){alert('No scores found to backup');return;}
+let lines=[['Learner Name','Class','Subject','Term','Year','AOI','EOT','Total','Teacher','Saved Date'].join(',')];
+res.data.forEach(r=>{
+lines.push([r.learner_name,r.class_name,r.subject,r.term,r.year,r.ca,r.exam,r.total,r.teacher_name||'',r.created_at||''].map(csvCell).join(','));
+});
+let blob=new Blob([lines.join('\n')],{type:'text/csv'});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='Kigando_Backup_'+($('bClass').value||'AllClasses').replace('.','')+'_Term'+$('bTerm').value+'_'+$('bYear').value+'.csv';
+document.body.appendChild(a);a.click();a.remove();
+$('bMsg').innerText='Downloaded '+res.data.length+' score rows ✅ Check Downloads folder';
 }
 </script>
 </body>
