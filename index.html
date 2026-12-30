@@ -26,8 +26,8 @@ input,select{padding:9px;width:100%;margin:4px 0 10px}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px}
 .blue{background:#6e1423}
 .red{background:#b00020}
-.tabs{display:flex;gap:6px}
-.tabs button{font-size:13px;padding:11px 2px}
+.tabs{display:flex;gap:4px}
+.tabs button{font-size:12px;padding:11px 2px}
 .row{display:flex;gap:5px;align-items:center;border-bottom:1px solid #ddd;padding:2px 0}
 .row .name{flex:2;font-size:12px;font-weight:bold}
 .row input{flex:1;margin:3px 0;padding:8px 4px}
@@ -35,7 +35,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 .summary{display:flex;gap:5px;margin:8px 0}
 .box{flex:1;border:1px solid #999;padding:6px;text-align:center;font-size:11px}
 .box b{display:block;font-size:14px}
-@media print{button,.search,.tabs,#entry,#loginBox{display:none}body{background:#fff;margin:0}.card{border:0}}
+.oneReport{page-break-after:always;border-bottom:2px dashed #999;padding-bottom:20px;margin-bottom:20px}
+@media print{button,.search,.tabs,#entry,#loginBox{display:none}body{background:#fff;margin:0}.card{border:0}.oneReport{border:0;margin:0}}
 </style>
 </head>
 <body>
@@ -52,9 +53,10 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <button class="red" onclick="logout()">Logout</button>
 </div>
 <div class="tabs">
-<button class="blue" onclick="show('entry')">Teacher Entry</button>
-<button onclick="show('report')">Learner Report</button>
+<button class="blue" onclick="show('entry')">Entry</button>
+<button onclick="show('report')">Report</button>
 <button class="blue" onclick="show('marksheet')">Marksheet</button>
+<button onclick="show('printall')">Print All</button>
 </div>
 <datalist id="names"></datalist>
 
@@ -92,37 +94,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Outstanding Balance</label><input id="balance" value="UGX 0">
 <button onclick="loadReport()">Load Report</button>
 </div>
-<div class="header">
-<img src="IMG-20261230-WA5746.jpg" alt="School badge">
-<div class="txt">
-<h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2>
-<p class="motto">"Curam Habe De Bono Nomine"</p>
-<p><b>P.O. BOX 45 KIBOGA</b></p>
-<p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
-</div>
-</div>
-<p><span class="terminal">TERMINAL REPORT</span></p>
-<p id="info"><b>Name:</b> -</p>
-<table>
-<colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:26%"></colgroup>
-<tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Achievement</th><th>Competency Remark</th></tr>
-<tbody id="rows"><tr><td colspan="7">Search learner above</td></tr></tbody>
-</table>
-<div class="summary">
-<div class="box">Subjects<b id="subCount">-</b></div>
-<div class="box">Average<b id="average">-</b></div>
-<div class="box">Overall Level<b id="overall">-</b></div>
-<div class="box">Position<b id="position">-</b></div>
-<div class="box">Result<b id="result">-</b></div>
-</div>
-<p><b>Grade Summary:</b> <span id="grades">-</span></p>
-<p class="left" id="termInfo"></p>
-<p class="left" id="ctRemark"><b>Class Teacher Comment:</b> ________________________________</p>
-<p class="left">Class Teacher: __________________ Signature: __________________</p>
-<p class="left" id="htRemark"><b>Headteacher Comment:</b> ________________________________</p>
-<p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>
-<p><img id="qr" width="80" height="80" alt=""></p>
-<p style="font-size:11px">Scan to verify this report. * Provisional position, subjects still being entered. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>
+<div id="singleReport"></div>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
 
@@ -152,6 +124,21 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p id="mSummary"></p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
+
+<div id="printall" style="display:none">
+<div class="search">
+<h3>PRINT ALL CLASS REPORTS</h3>
+<label>Class</label><select id="pClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Term</label><input id="pTerm" value="3">
+<label>Year</label><input id="pYear" value="2026">
+<label>Next Term Begins</label><input id="pNextTerm" value="02 February 2027">
+<label>Next Term Fees</label><input id="pFees" value="UGX 370,000">
+<button onclick="loadAllReports()">Load All Reports</button>
+<p id="pMsg"></p>
+</div>
+<div id="allReports"></div>
+<button class="blue" onclick="window.print()">Print All / Save PDF</button>
+</div>
 </div>
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
@@ -177,7 +164,7 @@ const classLists={
 "S.6":[]
 };
 function show(id){
-['entry','report','marksheet'].forEach(x=>$(x).style.display=x==id?'block':'none');
+['entry','report','marksheet','printall'].forEach(x=>$(x).style.display=x==id?'block':'none');
 loadNames();
 }
 function loadClassList(){
@@ -243,57 +230,89 @@ let vals=Object.values(x.subjects);
 return {name:x.name,count:vals.length,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
 }).sort((a,b)=>b.avg-a.avg);
 }
+function reportHTML(name,data,cls,term,year,nextTerm,fees,balance,ranking){
+let rows='',sum=0,counts={A:0,B:0,C:0,D:0,E:0};
+data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
+rows+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td><b>'+info[0]+'</b></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
+let avg=sum/data.length,overall=levelInfo(avg);
+let result=data.length<5?'Incomplete':avg>=70?'RESULT 1':avg>=50?'RESULT 2':'RESULT 3';
+let pos=ranking.findIndex(x=>x.name==name)+1;
+let complete=ranking.filter(x=>x.count>=5).length;
+let position=data.length<5?'Incomplete':pos+' / '+ranking.length+(complete<ranking.length?' *':'');
+let best=data.reduce((a,b)=>b.total>a.total?b:a),worst=data.reduce((a,b)=>b.total<a.total?b:a);
+let qrText="St Joseph's Vocational S.S. Kigando | "+name+" | "+cls+" Term "+term+" "+year+" | Average "+avg.toFixed(1)+"% | "+result;
+let qr='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(qrText);
+return '<div class="oneReport">'
++'<div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt">'
++'<h2>ST. JOSEPH\'S VOCATIONAL S.S. KIGANDO</h2>'
++'<p class="motto">"Curam Habe De Bono Nomine"</p>'
++'<p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>'
++'</div></div>'
++'<p><span class="terminal">TERMINAL REPORT</span></p>'
++'<p><b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+cls+' &nbsp; <b>Term:</b> '+term+' &nbsp; <b>Year:</b> '+year+'</p>'
++'<table><colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:26%"></colgroup>'
++'<tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Achievement</th><th>Competency Remark</th></tr>'+rows+'</table>'
++'<div class="summary">'
++'<div class="box">Subjects<b>'+data.length+'</b></div>'
++'<div class="box">Average<b>'+avg.toFixed(1)+'%</b></div>'
++'<div class="box">Overall Level<b>'+overall[0]+' - '+overall[1]+'</b></div>'
++'<div class="box">Position<b>'+position+'</b></div>'
++'<div class="box">Result<b>'+result+'</b></div></div>'
++'<p><b>Grade Summary:</b> A:'+counts.A+' B:'+counts.B+' C:'+counts.C+' D:'+counts.D+' E:'+counts.E+'</p>'
++'<p class="left"><b>Next term begins:</b> '+nextTerm+' &nbsp; <b>Next term fees:</b> '+fees+' &nbsp; <b>Outstanding balance:</b> '+balance+'</p>'
++'<p class="left"><b>Class Teacher Comment:</b> A '+(avg>=70?'commendable':'developing')+' performance from '+name.split(' ')[0]+'. Particularly strong in '+best.subject+', should keep working on '+worst.subject+'.</p>'
++'<p class="left">Class Teacher: __________________ Signature: __________________</p>'
++'<p class="left"><b>Headteacher Comment:</b> '+(data.length<5?'Complete all subjects for final result.':avg>=70?'Good work. Keep working hard and keep the good name of the school.':avg>=50?'Promoted on trial. More effort needed next term.':'Not promoted. Repeat and improve.')+'</p>'
++'<p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>'
++'<p><img width="80" height="80" src="'+qr+'"></p>'
++'<p style="font-size:11px">Scan to verify. * Provisional position. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>'
++'</div>';
+}
+async function fetchClass(cls,term,year){
+let res=await db.from('scores').select('*').eq('class_name',cls).eq('term',term).eq('year',year).order('created_at',{ascending:false});
+if(res.error){alert(res.error.message);return null;}
+return res.data;
+}
+function latestFor(rows,name){
+let latest={};
+rows.filter(r=>r.learner_name.toUpperCase()==name).forEach(r=>{if(!latest[r.subject])latest[r.subject]=r;});
+return Object.values(latest).sort((a,b)=>a.subject.localeCompare(b.subject));
+}
+async function loadReport(){
+let typed=$('learner').value.trim().toUpperCase();
+let rows=await fetchClass($('rClass').value,$('rTerm').value,$('rYear').value);
+if(!rows)return;
+let matches=[...new Set(rows.map(r=>r.learner_name.toUpperCase()).filter(n=>n.includes(typed)))];
+if(!matches.length){alert('No scores found for '+typed);return;}
+if(matches.length>1&&!matches.includes(typed)){alert('Many learners match. Choose full name:\n'+matches.slice(0,10).join('\n'));return;}
+let name=matches.includes(typed)?typed:matches[0];
+$('learner').value=name;
+$('singleReport').innerHTML=reportHTML(name,latestFor(rows,name),$('rClass').value,$('rTerm').value,$('rYear').value,$('nextTerm').value,$('fees').value,$('balance').value,rankingFrom(rows));
+}
+async function loadAllReports(){
+let rows=await fetchClass($('pClass').value,$('pTerm').value,$('pYear').value);
+if(!rows)return;
+let ranking=rankingFrom(rows);
+if(!ranking.length){alert('No scores found for this class');return;}
+let names=ranking.map(x=>x.name).sort();
+$('allReports').innerHTML=names.map(name=>reportHTML(name,latestFor(rows,name),$('pClass').value,$('pTerm').value,$('pYear').value,$('pNextTerm').value,$('pFees').value,'UGX 0',ranking)).join('');
+$('pMsg').innerText='Loaded '+names.length+' reports ✅ Tap Print All below';
+window.scrollTo(0,document.body.scrollHeight);
+}
 async function loadMarksheet(){
-let res=await db.from('scores').select('*').eq('class_name',$('mClass').value).eq('term',$('mTerm').value).eq('year',$('mYear').value).order('created_at',{ascending:false});
-if(res.error){alert(res.error.message);return;}
-let ranking=rankingFrom(res.data);
+let rows=await fetchClass($('mClass').value,$('mTerm').value,$('mYear').value);
+if(!rows)return;
+let ranking=rankingFrom(rows);
 if(!ranking.length){alert('No scores found');return;}
 $('mInfo').innerHTML='<b>Class Marksheet:</b> '+$('mClass').value+' &nbsp; <b>Term:</b> '+$('mTerm').value+' &nbsp; <b>Year:</b> '+$('mYear').value+' &nbsp; <b>Learners:</b> '+ranking.length;
 let html='',classSum=0;
 ranking.forEach((x,i)=>{
 classSum+=x.avg;
-let lvl=levelInfo(x.avg)[0];
 let result=x.count<5?'Incomplete':x.avg>=70?'RESULT 1':x.avg>=50?'RESULT 2':'RESULT 3';
-html+='<tr><td>'+(i+1)+'</td><td style="text-align:left">'+x.name+'</td><td>'+x.count+'</td><td>'+x.avg.toFixed(1)+'</td><td><b>'+lvl+'</b></td><td>'+result+'</td></tr>';
+html+='<tr><td>'+(i+1)+'</td><td style="text-align:left">'+x.name+'</td><td>'+x.count+'</td><td>'+x.avg.toFixed(1)+'</td><td><b>'+levelInfo(x.avg)[0]+'</b></td><td>'+result+'</td></tr>';
 });
 $('mRows').innerHTML=html;
 $('mSummary').innerHTML='<b>Class Average:</b> '+(classSum/ranking.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+ranking[0].name+' ('+ranking[0].avg.toFixed(1)+'%)';
-}
-async function loadReport(){
-let typed=$('learner').value.trim().toUpperCase();
-let res=await db.from('scores').select('*').eq('class_name',$('rClass').value).eq('term',$('rTerm').value).eq('year',$('rYear').value).order('created_at',{ascending:false});
-if(res.error){alert(res.error.message);return;}
-let matches=[...new Set(res.data.map(r=>r.learner_name.toUpperCase()).filter(n=>n.includes(typed)))];
-if(!matches.length){alert('No scores found for '+typed);return;}
-if(matches.length>1&&!matches.includes(typed)){alert('Many learners match. Choose full name:\n'+matches.slice(0,10).join('\n'));return;}
-let name=matches.includes(typed)?typed:matches[0];
-$('learner').value=name;
-let mine=res.data.filter(r=>r.learner_name.toUpperCase()==name);
-let latest={};mine.forEach(r=>{if(!latest[r.subject])latest[r.subject]=r;});
-let data=Object.values(latest).sort((a,b)=>a.subject.localeCompare(b.subject));
-let html='',sum=0;
-let counts={A:0,B:0,C:0,D:0,E:0};
-data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]=counts[info[0]]+1;
-html+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td><b>'+info[0]+'</b></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
-$('rows').innerHTML=html;
-$('info').innerHTML='<b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+$('rClass').value+' &nbsp; <b>Term:</b> '+$('rTerm').value+' &nbsp; <b>Year:</b> '+$('rYear').value;
-let avg=sum/data.length;
-let overall=levelInfo(avg);
-$('subCount').innerText=data.length;
-$('average').innerText=avg.toFixed(1)+'%';
-$('overall').innerText=overall[0]+' - '+overall[1];
-$('result').innerText=data.length<5?'Incomplete':avg>=70?'RESULT 1':avg>=50?'RESULT 2':'RESULT 3';
-$('grades').innerText='A:'+counts.A+'  B:'+counts.B+'  C:'+counts.C+'  D:'+counts.D+'  E:'+counts.E;
-$('termInfo').innerHTML='<b>Next term begins:</b> '+($('nextTerm').value||'-')+' &nbsp; <b>Next term fees:</b> '+($('fees').value||'-')+' &nbsp; <b>Outstanding balance:</b> '+($('balance').value||'-');
-let best=data.reduce((a,b)=>b.total>a.total?b:a),worst=data.reduce((a,b)=>b.total<a.total?b:a);
-$('ctRemark').innerHTML='<b>Class Teacher Comment:</b> A '+(avg>=70?'commendable':'developing')+' performance from '+name.split(' ')[0]+'. Particularly strong in '+best.subject+', should keep working on '+worst.subject+'.';
-$('htRemark').innerHTML='<b>Headteacher Comment:</b> '+(data.length<5?'Complete all subjects for final result.':avg>=70?'Good work. Keep working hard and keep the good name of the school.':avg>=50?'Promoted on trial. More effort needed next term.':'Not promoted. Repeat and improve.');
-let ranking=rankingFrom(res.data);
-let pos=ranking.findIndex(x=>x.name==name)+1;
-let complete=ranking.filter(x=>x.count>=5).length;
-$('position').innerText=data.length<5?'Incomplete':pos+' / '+ranking.length+(complete<ranking.length?' *':'');
-let qrText="St Joseph's Vocational S.S. Kigando | "+name+" | "+$('rClass').value+" Term "+$('rTerm').value+" "+$('rYear').value+" | Average "+avg.toFixed(1)+"% | "+$('result').innerText;
-$('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(qrText);
 }
 </script>
 </body>
