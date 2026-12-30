@@ -24,31 +24,18 @@ tr:nth-child(even) td{background:#fdf2f4}
 td:first-child{text-align:left;font-weight:bold;color:#6e1423}
 td:last-child{text-align:left}
 .badge{display:inline-block;min-width:24px;padding:3px 7px;border-radius:12px;color:#fff;font-weight:bold;font-family:Arial}
-.badgeA{background:#1e8e3e}
-.badgeB{background:#1565c0}
-.badgeC{background:#ef6c00}
-.badgeD{background:#6a1b9a}
-.badgeE{background:#c62828}
+.badgeA{background:#1e8e3e}.badgeB{background:#1565c0}.badgeC{background:#ef6c00}.badgeD{background:#6a1b9a}.badgeE{background:#c62828}
 .totalScore{font-weight:bold;color:#6e1423;font-size:12px}
 .barWrap{background:#eee;border:1px solid #ccc;height:7px;border-radius:5px;overflow:hidden;margin-top:2px}
 .bar{height:100%;border-radius:5px}
-.barA{background:linear-gradient(90deg,#66bb6a,#1e8e3e)}
-.barB{background:linear-gradient(90deg,#64b5f6,#1565c0)}
-.barC{background:linear-gradient(90deg,#ffb74d,#ef6c00)}
-.barD{background:linear-gradient(90deg,#ba68c8,#6a1b9a)}
-.barE{background:linear-gradient(90deg,#e57373,#c62828)}
+.barA{background:linear-gradient(90deg,#66bb6a,#1e8e3e)}.barB{background:linear-gradient(90deg,#64b5f6,#1565c0)}.barC{background:linear-gradient(90deg,#ffb74d,#ef6c00)}.barD{background:linear-gradient(90deg,#ba68c8,#6a1b9a)}.barE{background:linear-gradient(90deg,#e57373,#c62828)}
 input,select{padding:9px;width:100%;margin:4px 0 10px;font-family:Arial}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px;font-family:Arial}
-.blue{background:#6e1423}
-.red{background:#b00020}
-.small{padding:7px 2px;font-size:12px;margin:2px 0}
-.tabs{display:flex;gap:3px;flex-wrap:wrap}
-.tabs button{font-size:11px;padding:11px 1px;flex:1;min-width:30%}
+.blue{background:#6e1423}.red{background:#b00020}.small{padding:7px 2px;font-size:12px;margin:2px 0}
+.tabs{display:flex;gap:3px;flex-wrap:wrap}.tabs button{font-size:11px;padding:11px 1px;flex:1;min-width:30%}
 .row{display:flex;gap:5px;align-items:center;border-bottom:1px solid #ddd;padding:2px 0;font-family:Arial}
-.row .name{flex:2;font-size:12px;font-weight:bold}
-.row input,.row select{flex:1;margin:3px 0;padding:8px 4px}
-.left{text-align:left}
-.summary{display:flex;gap:5px;margin:7px 0}
+.row .name{flex:2;font-size:12px;font-weight:bold}.row input,.row select{flex:1;margin:3px 0;padding:8px 4px}
+.left{text-align:left}.summary{display:flex;gap:5px;margin:7px 0}
 .box{flex:1;border:1px solid #b8860b;border-top:4px solid #6e1423;background:#fff8e6;padding:5px;text-align:center;font-size:11px;border-radius:6px}
 .box b{display:block;font-size:14px;color:#6e1423;margin-top:2px}
 .oneReport{position:relative;page-break-after:always;border:5px double #6e1423;outline:2px solid #b8860b;outline-offset:-12px;padding:16px 14px;margin-bottom:20px;background:linear-gradient(180deg,#ffffff,#fffaf0);overflow:hidden}
@@ -64,754 +51,82 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <h3>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h3>
 <p class="motto">"Curam Habe De Bono Nomine"</p>
 <p>P.O. BOX 45 KIBOGA<br>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
-<p id="loginStatus">Teacher login required</p>
-<p id="assignmentInfo"></p>
+<p id="loginStatus">Teacher login required</p><p id="assignmentInfo"></p>
 <label>Email</label><input id="email" type="email" placeholder="teacher email">
 <label>Password</label><input id="password" type="password" placeholder="password">
-<button onclick="login()">Login</button>
-<button class="red" onclick="logout()">Logout</button>
-<h3>CHANGE MY PASSWORD</h3>
-<p>Login first with temporary password, then set your private password.</p>
+<button onclick="login()">Login</button><button class="red" onclick="logout()">Logout</button>
+<h3>CHANGE MY PASSWORD</h3><p>Login first with temporary password, then set your private password.</p>
 <label>New Password</label><input id="newPassword" type="password" placeholder="At least 6 characters">
 <label>Confirm New Password</label><input id="confirmPassword" type="password" placeholder="Type new password again">
-<button class="blue" onclick="changePassword()">Change My Password</button>
-<p id="passwordMsg"></p>
+<button class="blue" onclick="changePassword()">Change My Password</button><p id="passwordMsg"></p>
 </div>
 <div class="tabs">
-<button class="blue" onclick="show('entry')">Entry</button>
-<button onclick="show('report')">Report</button>
-<button class="blue" onclick="show('marksheet')">Marksheet</button>
-<button onclick="show('printall')">Print All</button>
-<button class="blue" onclick="show('checker')">Checker</button>
-<button onclick="show('manage')">Manage</button>
-<button class="blue" onclick="show('subjectsheet')">Subject</button>
-<button onclick="show('backup')">Backup</button>
+<button class="blue" onclick="show('entry')">Entry</button><button onclick="show('report')">Report</button>
+<button class="blue" onclick="show('marksheet')">Marksheet</button><button onclick="show('printall')">Print All</button>
+<button class="blue" onclick="show('checker')">Checker</button><button onclick="show('manage')">Manage</button>
+<button class="blue" onclick="show('subjectsheet')">Subject</button><button onclick="show('backup')">Backup</button>
 <button class="blue" onclick="show('register')">Register</button>
 </div>
 <datalist id="names"></datalist>
 
 <div id="entry">
-<h3>TEACHER SCORE ENTRY</h3>
-<p><b>St. Joseph's Vocational S.S. Kigando</b></p>
+<h3>TEACHER SCORE ENTRY</h3><p><b>St. Joseph's Vocational S.S. Kigando</b></p>
 <p>Draft auto-saves on this phone as you type. Save only your assigned subject/class.</p>
 <label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas" oninput="saveDraft()">
 <label>Class</label><select id="eClass" onchange="loadClassList()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Subject</label>
-<select id="subject" onchange="loadClassList()">
-<option>English Language</option><option>Mathematics</option><option>Biology</option>
-<option>Chemistry</option><option>Physics</option><option selected>Geography</option>
-<option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option>
-<option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option>
-<option>Art and Design</option><option>Physical Education</option><option>Music</option>
-</select>
+<label>Subject</label><select id="subject" onchange="loadClassList()">
+<option>English Language</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option selected>Geography</option><option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option><option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option><option>Art and Design</option><option>Physical Education</option><option>Music</option></select>
 <label>Term</label><input id="eTerm" value="3" onchange="loadClassList()">
 <label>Year</label><input id="eYear" value="2026" onchange="loadClassList()">
-<p id="draftMsg"></p>
-<p><b>No. Learner Name &nbsp; AOI /20 &nbsp; EOT /80</b></p>
+<p id="draftMsg"></p><p><b>No. Learner Name &nbsp; AOI /20 &nbsp; EOT /80</b></p>
 <div id="learners"></div>
 <button class="blue" onclick="addBlankRow()">+ Add Learner</button>
 <button onclick="saveAll()">Save All Scores</button>
-<button class="red" onclick="clearDraft()">Clear Draft</button>
-<p id="msg"></p>
+<button class="red" onclick="clearDraft()">Clear Draft</button><p id="msg"></p>
 </div>
 
-<div id="report" style="display:none">
-<div class="search">
-<h3>SEARCH LEARNER REPORT</h3>
-<p>Login required. Adm No, Gender, Stream, Conduct, Attendance auto-fill from Register.</p>
+<div id="report" style="display:none"><div class="search">
+<h3>SEARCH LEARNER REPORT</h3><p>Login required. Adm No, Gender, Stream, Conduct, Attendance auto-fill from Register.</p>
 <label>Learner Name</label><input id="learner" list="names" placeholder="Start typing name...">
 <label>Admission No</label><input id="admNo" placeholder="Leave blank if in Register">
-<label>Gender</label>
-<select id="gender"><option value="">Select / Register</option><option>Male</option><option>Female</option></select>
+<label>Gender</label><select id="gender"><option value="">Select / Register</option><option>Male</option><option>Female</option></select>
 <label>Stream</label><input id="stream" placeholder="e.g. East / West / A">
 <label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Term</label><input id="rTerm" value="3">
-<label>Year</label><input id="rYear" value="2026">
-<label>Conduct</label>
-<select id="conduct"><option value="">Register / Good</option><option>Very Good</option><option>Good</option><option>Fair</option><option>Needs Improvement</option></select>
+<label>Term</label><input id="rTerm" value="3"><label>Year</label><input id="rYear" value="2026">
+<label>Conduct</label><select id="conduct"><option value="">Register / Good</option><option>Very Good</option><option>Good</option><option>Fair</option><option>Needs Improvement</option></select>
 <label>Days Present</label><input id="daysPresent" type="number" placeholder="Leave blank if in Register">
 <label>Total School Days</label><input id="totalDays" type="number" value="85">
 <label>Class Teacher Name</label><input id="classTeacher" placeholder="Class teacher name">
 <label>Next Term Begins</label><input id="nextTerm" value="02 February 2027">
 <label>Next Term Fees</label><input id="fees" value="UGX 370,000">
 <label>Outstanding Balance</label><input id="balance" value="UGX 0">
-<button onclick="loadReport()">Load Report</button>
-</div>
-<div id="singleReport"></div>
-<button class="blue" onclick="window.print()">Print / Save PDF</button>
-</div>
+<button onclick="loadReport()">Load Report</button></div>
+<div id="singleReport"></div><button class="blue" onclick="window.print()">Print / Save PDF</button></div>
 
-<div id="marksheet" style="display:none">
-<div class="search">
-<h3>CLASS MARKSHEET</h3>
+<div id="marksheet" style="display:none"><div class="search"><h3>CLASS MARKSHEET</h3>
 <label>Class</label><select id="mClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Term</label><input id="mTerm" value="3">
-<label>Year</label><input id="mYear" value="2026">
-<button onclick="loadMarksheet()">Load Marksheet</button>
-</div>
-<div class="header">
-<img src="IMG-20261230-WA5746.jpg" alt="School badge">
-<div class="txt">
-<h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2>
-<p class="motto">"Curam Habe De Bono Nomine"</p>
-<p><b>P.O. BOX 45 KIBOGA</b></p>
-<p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
-</div>
-</div>
+<label>Term</label><input id="mTerm" value="3"><label>Year</label><input id="mYear" value="2026">
+<button onclick="loadMarksheet()">Load Marksheet</button></div>
+<div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt"><h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2><p class="motto">"Curam Habe De Bono Nomine"</p><p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p></div></div>
 <p id="mInfo"><b>Class Marksheet</b></p>
-<table>
-<colgroup><col style="width:10%"><col style="width:38%"><col style="width:14%"><col style="width:14%"><col style="width:12%"><col style="width:12%"></colgroup>
+<table><colgroup><col style="width:10%"><col style="width:38%"><col style="width:14%"><col style="width:14%"><col style="width:12%"><col style="width:12%"></colgroup>
 <tr><th>Rank</th><th>Learner Name</th><th>Subjects</th><th>Average %</th><th>Level</th><th>Result</th></tr>
-<tbody id="mRows"><tr><td colspan="6">Load marksheet above</td></tr></tbody>
-</table>
-<p id="mSummary"></p>
-<button class="blue" onclick="window.print()">Print / Save PDF</button>
-</div>
+<tbody id="mRows"><tr><td colspan="6">Load marksheet above</td></tr></tbody></table>
+<p id="mSummary"></p><button class="blue" onclick="window.print()">Print / Save PDF</button></div>
 
-<div id="printall" style="display:none">
-<div class="search">
-<h3>PRINT ALL CLASS REPORTS - ADMIN ONLY</h3>
-<p>Learner details auto-fill from Register.</p>
+<div id="printall" style="display:none"><div class="search"><h3>PRINT ALL CLASS REPORTS - ADMIN ONLY</h3><p>Learner details auto-fill from Register.</p>
 <label>Class</label><select id="pClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Stream</label><input id="pStream" placeholder="Default stream if not in Register">
-<label>Term</label><input id="pTerm" value="3">
-<label>Year</label><input id="pYear" value="2026">
+<label>Term</label><input id="pTerm" value="3"><label>Year</label><input id="pYear" value="2026">
 <label>Class Teacher Name</label><input id="pClassTeacher" placeholder="Class teacher name">
 <label>Total School Days</label><input id="pTotalDays" type="number" value="85">
 <label>Next Term Begins</label><input id="pNextTerm" value="02 February 2027">
 <label>Next Term Fees</label><input id="pFees" value="UGX 370,000">
-<button onclick="loadAllReports()">Load All Reports</button>
-<p id="pMsg"></p>
-</div>
-<div id="allReports"></div>
-<button class="blue" onclick="window.print()">Print All / Save PDF</button>
-</div>
+<button onclick="loadAllReports()">Load All Reports</button><p id="pMsg"></p></div>
+<div id="allReports"></div><button class="blue" onclick="window.print()">Print All / Save PDF</button></div>
 
-<div id="checker" style="display:none">
-<div class="search">
-<h3>MISSING SUBJECTS CHECKER</h3>
+<div id="checker" style="display:none"><div class="search"><h3>MISSING SUBJECTS CHECKER</h3>
 <label>Class</label><select id="cClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Term</label><input id="cTerm" value="3">
-<label>Year</label><input id="cYear" value="2026">
-<button onclick="loadChecker()">Check Missing Subjects</button>
-</div>
-<div class="header">
-<img src="IMG-20261230-WA5746.jpg" alt="School badge">
-<div class="txt">
-<h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2>
-<p class="motto">"Curam Habe De Bono Nomine"</p>
-<p><b>P.O. BOX 45 KIBOGA</b></p>
-<p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
-</div>
-</div>
-<p id="cInfo"><b>Missing Subjects Checker</b></p>
-<table>
-<colgroup><col style="width:28%"><col style="width:16%"><col style="width:16%"><col style="width:16%"><col style="width:24%"></colgroup>
-<tr><th>Subject</th><th>Entered</th><th>Class Size</th><th>Missing</th><th>Teacher</th></tr>
-<tbody id="cRows"><tr><td colspan="5">Check above</td></tr></tbody>
-</table>
-<p id="cSummary" class="left"></p>
-<h3>Learners With Few Subjects</h3>
-<table>
-<colgroup><col style="width:60%"><col style="width:20%"><col style="width:20%"></colgroup>
-<tr><th>Learner Name</th><th>Subjects</th><th>Status</th></tr>
-<tbody id="cLearners"><tr><td colspan="3">Check above</td></tr></tbody>
-</table>
-<button class="blue" onclick="window.print()">Print / Save PDF</button>
-</div>
-
-<div id="manage" style="display:none">
-<h3>EDIT / RENAME / DELETE SCORE</h3>
-<p>Edit: assigned teacher or admin. Rename and Delete: admin only.</p>
-<label>Learner Name</label><input id="dLearner" list="names" placeholder="NANTEZA SHARIFAH">
-<label>Class</label><select id="dClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Subject</label>
-<select id="dSubject">
-<option value="">All Subjects</option>
-<option>English Language</option><option>Mathematics</option><option>Biology</option>
-<option>Chemistry</option><option>Physics</option><option>Geography</option>
-<option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option>
-<option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option>
-<option>Art and Design</option><option>Physical Education</option><option>Music</option>
-</select>
-<label>Term</label><input id="dTerm" value="3">
-<label>Year</label><input id="dYear" value="2026">
-<button onclick="loadManage()">Search Scores</button>
-<p id="dMsg"></p>
-<table>
-<colgroup><col style="width:24%"><col style="width:20%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:26%"></colgroup>
-<tr><th>Learner</th><th>Subject</th><th>AOI</th><th>EOT</th><th>Total</th><th>Action</th></tr>
-<tbody id="dRows"><tr><td colspan="6">Search above</td></tr></tbody>
-</table>
-</div>
-
-<div id="subjectsheet" style="display:none">
-<div class="search">
-<h3>SUBJECT MARKSHEET</h3>
-<label>Class</label><select id="sClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Subject</label>
-<select id="sSubject">
-<option>English Language</option><option>Mathematics</option><option>Biology</option>
-<option>Chemistry</option><option>Physics</option><option selected>Geography</option>
-<option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option>
-<option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option>
-<option>Art and Design</option><option>Physical Education</option><option>Music</option>
-</select>
-<label>Term</label><input id="sTerm" value="3">
-<label>Year</label><input id="sYear" value="2026">
-<button onclick="loadSubjectSheet()">Load Subject Marksheet</button>
-</div>
-<div class="header">
-<img src="IMG-20261230-WA5746.jpg" alt="School badge">
-<div class="txt">
-<h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2>
-<p class="motto">"Curam Habe De Bono Nomine"</p>
-<p><b>P.O. BOX 45 KIBOGA</b></p>
-<p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
-</div>
-</div>
-<p id="sInfo"><b>Subject Marksheet</b></p>
-<table>
-<colgroup><col style="width:10%"><col style="width:40%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:14%"></colgroup>
-<tr><th>Rank</th><th>Learner Name</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th></tr>
-<tbody id="sRows"><tr><td colspan="6">Load above</td></tr></tbody>
-</table>
-<p id="sSummary" class="left"></p>
-<button class="blue" onclick="window.print()">Print / Save PDF</button>
-</div>
-
-<div id="backup" style="display:none">
-<h3>BACKUP EXPORT - ADMIN ONLY</h3>
-<p>Download scores file for safety.</p>
-<label>Class</label>
-<select id="bClass">
-<option value="">All Classes</option>
-<option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option>
-</select>
-<label>Term</label><input id="bTerm" value="3">
-<label>Year</label><input id="bYear" value="2026">
-<button onclick="downloadBackup()">Download Backup CSV</button>
-<p id="bMsg"></p>
-</div>
-
-<div id="register" style="display:none">
-<h3>LEARNER REGISTER - ADMIN ONLY</h3>
-<p>Details auto-fill on report cards.</p>
-<label>Learner Name</label><input id="regName" list="names" placeholder="KASUMBA MARTIN">
-<label>Class</label><select id="regClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Admission No</label><input id="regAdm" placeholder="2026/045">
-<label>Gender</label>
-<select id="regGender"><option value="">Select</option><option>Male</option><option>Female</option></select>
-<label>Stream</label><input id="regStream" placeholder="East">
-<label>Conduct</label>
-<select id="regConduct"><option>Very Good</option><option selected>Good</option><option>Fair</option><option>Needs Improvement</option></select>
-<label>Days Present</label><input id="regDays" type="number" placeholder="78">
-<button onclick="saveLearner()">Save Learner to Register</button>
-<p id="regMsg"></p>
-<button class="blue" onclick="loadRegister()">Load Register for Class Above</button>
-<table>
-<colgroup><col style="width:30%"><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:26%"></colgroup>
-<tr><th>Learner</th><th>Adm No</th><th>Gender</th><th>Stream</th><th>Conduct / Days</th></tr>
-<tbody id="regRows"><tr><td colspan="5">Load register above</td></tr></tbody>
-</table>
-
-<h3>BULK REGISTER ENTRY - ADMIN ONLY</h3>
-<p>Whole class list. Fill Adm No, Gender, Days. Stream and Conduct below apply to all.</p>
-<label>Bulk Class</label><select id="bulkClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Stream for All</label><input id="bulkStream" value="East">
-<label>Conduct for All</label>
-<select id="bulkConduct"><option>Very Good</option><option selected>Good</option><option>Fair</option><option>Needs Improvement</option></select>
-<button class="blue" onclick="loadBulkRegister()">Load Class List</button>
-<p><b>Learner Name &nbsp; Adm No &nbsp; Gender &nbsp; Days</b></p>
-<div id="bulkRows"></div>
-<button onclick="saveBulkRegister()">Save All Register</button>
-<p id="bulkMsg"></p>
-</div>
-</div>
-<script>
-const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
-const $=id=>document.getElementById(id);
-const adminEmails=["mugulithomas93@gmail.com"];
-const teacherAssignments={
-"mugulithomas93@gmail.com":{name:"Muguli Thomas",assignments:[{subject:"Geography",classes:["S.1","S.2","S.3","S.4","S.5","S.6"]},{subject:"History",classes:["S.2"]}]},
-"tumusiimejairus52@gmail.com":{name:"Tumusiime Jairus",assignments:[{subject:"History",classes:["S.1","S.3","S.4","S.5","S.6"]}]}
-};
-let currentUser=null,manageRows=[];
-function isAdmin(){
-return currentUser&&adminEmails.includes(currentUser.email.toLowerCase());
-}
-function myAssignment(){
-if(!currentUser)return null;
-return teacherAssignments[currentUser.email.toLowerCase()]||null;
-}
-function assignmentText(){
-let a=myAssignment();
-if(isAdmin())return 'Assignment: Admin all subjects/classes';
-if(!a)return 'Assignment: Not assigned yet. Contact admin.';
-return 'Assignment: '+a.assignments.map(x=>x.subject+' '+x.classes.join(', ')).join(' | ');
-}
-function canTeach(subject,cls){
-if(isAdmin())return true;
-let a=myAssignment();
-if(!a)return false;
-return a.assignments.some(x=>x.subject==subject&&x.classes.includes(cls));
-}
-async function requireAssignment(subject,cls){
-if(!await requireLogin())return false;
-if(canTeach(subject,cls))return true;
-alert('Not your assigned subject/class. '+assignmentText());
-return false;
-}
-async function checkLogin(){
-let res=await db.auth.getSession();
-currentUser=res.data.session?res.data.session.user:null;
-$('loginStatus').innerText=currentUser?'Logged in as '+currentUser.email+' ✅ '+(isAdmin()?'ADMIN':'TEACHER'):'Teacher login required';
-$('assignmentInfo').innerText=currentUser?assignmentText():'';
-let a=myAssignment();
-if(a)$('teacher').value=a.name;
-return !!currentUser;
-}
-async function requireLogin(){
-if(await checkLogin())return true;
-alert('Please login first. Learner marks are private.');
-window.scrollTo(0,0);
-return false;
-}
-async function requireAdmin(){
-if(!await requireLogin())return false;
-if(isAdmin())return true;
-alert('Admin only. Contact Muguli Thomas for this action.');
-return false;
-}
-async function login(){
-let res=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-if(res.error){alert(res.error.message);return;}
-await checkLogin();alert('Login successful ✅ '+(isAdmin()?'ADMIN':'TEACHER')+'\n'+assignmentText());
-}
-async function logout(){await db.auth.signOut();await checkLogin();alert('Logged out');}
-async function changePassword(){
-if(!await requireLogin())return;
-let newPass=$('newPassword').value;
-let confirmPass=$('confirmPassword').value;
-if(newPass.length<6){alert('New password must be at least 6 characters');return;}
-if(newPass!==confirmPass){alert('New password and confirm password do not match');return;}
-let res=await db.auth.updateUser({password:newPass});
-if(res.error){alert(res.error.message);return;}
-$('newPassword').value='';$('confirmPassword').value='';
-$('passwordMsg').innerText='Password changed successfully ✅ Use new password next login.';
-alert('Password changed successfully ✅');
-}
-const allSubjects=["English Language","Mathematics","Biology","Chemistry","Physics","Geography","History","CRE","ICT","Agriculture","Luganda","Kiswahili","Entrepreneurship","Art and Design","Physical Education","Music"];
-const classLists={
-"S.1":["NAKIMERA VANESA","NAKASAGGA ELIZABETH","TURIZIAH MARIAM","HOPE CATRINAH","NASSIWA NORAH","KISUULE EDWARD","BABIRYE TRACY","NAKIBUULE JESCA","NABULYA AGNES","NANZIRI KUDRA","TWINOMUJUNI SAM","SSE KAMALA RAHAB".replace(" ",""),"KAKEESI PATRICK","LUTIMA TRAVOUR","NATULINDA GERALD","MUKANGUZI ALOYSIOUS","MATOVU SIMON","NAKAGGWA YASINTA","MUGISHA DAVID","ZUENA MARY CAROL","NAJJUMA MARY GLADYS","KAVUMA FRED","SSENYINGO EDWARD","ABDUL KALIMU KALUNDA","NAMATANJA CATHERINE","SSENTEZA ISAAC","ZZIKIA EDRINE","KULUMBA GERALD","NANFUKA PIONAH","NABUNYA ROBINAH","NAKASAANA IRENE","NAKANKWAGI BENITAH","NAGYOPE KABULUKU JOSEPH","KASOKA JACKSON","BUKIRWA MARY KEVIN","NAKYAMBADDE DOREEN","NAMANDE OLIVER","MUHUMUZA FRANK","SSENINDE RONALD","MAKANGA JOSHUA","MBABAZI LETICIA","TUKAMUHEBWA PAUL","NAKATO BENITA","NAMAKULA GLORIA","NAMATOVU IRENE","MUTABAAZI MIKE","NANNYONGA REGINAH","OGEMA SAMUEL","KIFUKO RACHEAL","LUTALO JOLAM","TUMUKUNDE FRANK","YAMULEMYE THIERY","NABAKWEESI MEBLE","JOUKO INNOCENT","NALUNKUUMA IRENE","MUSIIMIRE FREDRICK","SSEMITINGO KEGAN","MAKWEJJE EDRINE","NAMWANJE CHRISTINE BABIRYE","SSENTONDO EDWARD","NAKIMERA MARY","NALUTAAYA JACKLINE","OTUKEI JOSHUA","SSEMP IJJA IDDI SHAFIK".replace(" ",""),"NASJAKA MARIA MEDRINE","ATUHAIRE FLORENCE"],
-"S.2":["AKANKWASA IRENE","ALINAITWE ROBINSON","AINEMBABAZI ROSEMARY","BIIRA MEDRINE","BUKENYA VICENT","BYARUHANGA AMON","BYARUHANGA EVANS","IRANKUNDA FAITH","KABUGO SULAIT","KAGULIRE JONATHAN","KASUMBA MARTIN","KATEREGA TIMOTHY","KAAYA NICHOLAS","KIRABO ANGELLA","KISEKKA DENIS","KIMULI RAJAB","KINTU RABISON","LUGAYIZI KEVIN","LUNKUSE MARIAM","MBABAZI ANNET","MAGUMBA ERIC","MAKANGA THOMAS","MANIRAGABA PIUS","MIRIMU ALEX","MIREMbe PASKLEN".toUpperCase(),"MBABAZI CHRISTINE","MUBIRU SIMON PETER","MUGWANYA MARVIN","MULO PAUL TRAVOR","MUTEBI HABIBU","MUTONI PROSPER","NABUGUZI CHRISTINE","NABUUFU SCOVIA","NAGAWA FLORENCE","NAJJUUKO BEATRICE","NAKALEMA CHRISTINE","NAKALEMA JANE","NAKALEMBE FLAVIA","NAKANJAKO SHIRAT","NAKATEREGGA DOREEN","NAKASUMBA OLIVER","NAKATO FAHIMAH","NAKIBUULE CATHERINE","NALUBEGA ESTHER","NALUBEGA EVA","NALUBEGA PROSCOVIA","NALUBAALE FATUMAH","NALWEYISO CAROL","NAMAGANDA BETTY","NAMATOVU JACKLINE","NAMUGAMBE HELLEN","NAMUGENYI KELVIN","NAMUGOOMA FARIDAH","NAMBALIRWA HARRIET","NANDERE SAMUEL","NANFUKA JACKIE EVELYN","NANTEZA SHARIFAH","NANYANZI ANGEL","NANZIRI PAULINE","NASHEMEZA JANET","NZAYISENGA VENOCITY","NIMUSIIMA PRAISE","NSUBUGA VINCENT","NSUNGWA PEACE","OWOMUGISHA JORDAN","SENTAMU DAN","SSEBBANDEKE RYAN","SSALI JEREMIAH","SSEBUNYA TENDO","SSEKITO FAUZAN","SSEMUGA JUDE","SSEBUGUZI CALVIN","TUKAMUSHABA ANDREW","TUMUSIIME GODFREY","TUMWESIGE BRIAN","TUYIMBAZE JANE","UWINJENEYE JEMIMAH","WASWA ENOCK","NABWAMI SHERITAH","YIKPARWOTH MARY IMMACULATE","NAKIGOZI NABIIRAH","LUKWAGO NAJIBU","BYAMUGISHA WILLIAM","NABBUMBA JACKLINE","BAKURUMPAGI JOSEPH","SSENYONJO DENIS"],
-"S.3":["NAMYENYA IMMACULATE","NABUKENYA MOUREEN PRINCES","WANYANA TEDDY MARIA","WIMUWE STELLA","NAMIRIMU BIIRA","NAMBAJA NOLINE","DDAMBYA MARIA PETRONILA","NAMPKERA JOAN SANDRA","NAMUBIRU FAITH","NAKALEMA ROBINAH PRAISE","TUKAMUSIIMA ANITAH","UWASE SORANGE","MULUGI MARY","NAMIRIMU JOAN","AMUTUHIRE CATHERINE","MUTONI JOAN","NAKATE FAVOUR","EKINAMUSHABIRE CHRISTIAN","NANONO HARIET","NAMIREMBE ROSE","NINSIIMA KIANAH GRACE","SSEMANDA RAMATHAN FAHADI","MUMBYA REAGAN","SSENYANGE ANDREW","AKANKUNDA MIRA","KYAGALANYI JACKSON","KYASIIMIRE PROMISE","MUWAWU JORAM","MUMBYA COLLINE","NAMAGANDA SHAKIRAH","TUMWEFU OLIVIE","MUKANTAGANIRA LORANCY","NABIRYE BETTY","NAKAWEJA ANGEL","KATONGOLE JACKSON"],
-"S.4":["NANYONJO RODAT AKIKI","NDAGIRE SAIDAT","NAMULEME COSTA","NAKAYIMA LYDIA","SSEKIYANA MATHIAS","NAMUGANGA JANET","NABUKALU PHOEBE","NAKIYANA ROSEMARY","NAKYAMBADE MARIA","KASEETA JONAS","KAAHWA BRIAN","SSEMAGANDA DANIEL","BABIRYE JACKLINE","KYOMUGISHA VANESA","NAKIRYOWA SHAMIRAH","MUGISHA JOEL","NANTAYI NIGHT","MULINDWA CHARLES","NDWAMANYI VICTOR","NALUBIRI BASNATRINAH","NAMULEME JOAN","EFARWOT TRINITY","NANYONGA JACKLINE KAYITA","ATIM PENINAH GUMIRA","SSEMAKULA TIMOTHY","KYAGULANYI PETER","NAMATA SHAHITAH","ARADUKUNDA OLIVE","MASIKA RUTH","TUMWESIGE JOHN","MUSUMETTA JENIPHER","THEMBO PHILIPO","BAHIMBISIMBWE DERICK","BASIBA EMMANUEL PIUS","KATEREGA KEVIN","NABUKEERA SILVIA","KATUSHABE ALLEN","NAYEBARE FORTUNATE","KALUNGI RAMATHAN","NAKYANZI SCOVIA","TURYAHABWE GEREINAZIO","NAMUBIRU JOVIA","BYAMUGISHA VICENT","ABITEGEKA DESMOND","TURYAHABWE SYRUS","KIRUNGI ISAAC","KWAGALA SHEKINAH","NAKATO EYVALINE","BAKAZA MARIA","KIBIRIGE ANGELO","AINEMBABAZI PRIMAH","SUVINA BRUNO","SSEBUNYIKA KEVIN","TUMUKUNDE EMMANUEL","SSEKIKITIE MEAN","MAKILINGA NOLINE","JAYEBWA GILBERT","KAGWA GEORGE WILLIAM","MUVUGA GEORGE","MUTAHE JATITAH","NANFUKA ANITAH"],
-"S.5":["NAKAWUKI RASHIDAH","NALUBEGA SHAKIRAH","ANKUNDA MARIA GUDULA","TUMUKUNDE ALLAN","NASAAZI ANNET","NAMARA JOZIAAH"],
-"S.6":[]
-};
-function show(id){
-['entry','report','marksheet','printall','checker','manage','subjectsheet','backup','register'].forEach(x=>$(x).style.display=x==id?'block':'none');
-loadNames();
-}
-function draftKey(){
-return 'kigandoDraft_'+$('eClass').value+'_'+$('subject').value+'_'+$('eTerm').value+'_'+$('eYear').value;
-}
-function saveDraft(){
-let scores={};
-document.querySelectorAll('#learners .row').forEach(r=>{
-if(!r.dataset.name)return;
-let ca=r.querySelector('.ca').value,ex=r.querySelector('.exam').value;
-if(ca!==''||ex!=='')scores[r.dataset.name]={ca:ca,exam:ex};
-});
-let draft={teacher:$('teacher').value,scores:scores};
-localStorage.setItem(draftKey(),JSON.stringify(draft));
-let count=Object.keys(scores).length;
-if(count)$('draftMsg').innerText='Draft auto-saved on phone: '+count+' learners ✅';
-}
-function loadDraft(){
-try{
-let draft=JSON.parse(localStorage.getItem(draftKey())||'null');
-if(!draft)return;
-let a=myAssignment();
-if(a)$('teacher').value=a.name;
-else if(draft.teacher)$('teacher').value=draft.teacher;
-let count=0;
-document.querySelectorAll('#learners .row').forEach(r=>{
-let s=draft.scores[r.dataset.name];
-if(s){r.querySelector('.ca').value=s.ca;r.querySelector('.exam').value=s.exam;count++;}
-});
-if(count)$('draftMsg').innerText='Draft restored: '+count+' learners ✅ Continue from where you stopped.';
-}catch(e){}
-}
-function clearDraft(){
-localStorage.removeItem(draftKey());
-$('draftMsg').innerText='Draft cleared.';
-loadClassList();
-}
-function loadClassList(){
-let list=classLists[$('eClass').value]||[];
-$('learners').innerHTML='';
-$('draftMsg').innerText='';
-list.forEach((name,i)=>{
-let d=document.createElement('div');d.className='row';
-d.innerHTML='<div class="name">'+(i+1)+'. '+name+'</div><input class="ca" type="number" placeholder="AOI" oninput="saveDraft()"><input class="exam" type="number" placeholder="EOT" oninput="saveDraft()">';
-d.dataset.name=name;$('learners').appendChild(d);
-});
-if(!list.length)addBlankRow();
-loadDraft();
-checkLogin();
-loadNames();
-}
-function addBlankRow(){
-let d=document.createElement('div');d.className='row';
-d.innerHTML='<input class="nameInput" list="names" placeholder="Add learner name" style="flex:2"><input class="ca" type="number" placeholder="AOI"><input class="exam" type="number" placeholder="EOT">';
-$('learners').appendChild(d);
-d.scrollIntoView({behavior:'smooth',block:'center'});
-}
-async function loadNames(){
-let cls=$('report').style.display!='none'?$('rClass').value:$('eClass').value;
-let list=classLists[cls]||[];
-let res=await db.from('scores').select('learner_name').eq('class_name',cls);
-let dbNames=res.error?[]:res.data.map(r=>r.learner_name.toUpperCase());
-let unique=[...new Set([...list,...dbNames])].sort();
-$('names').innerHTML=unique.map(n=>'<option value="'+n+'">').join('');
-}
-loadClassList();checkLogin();
-async function saveAll(){
-if(!await requireAssignment($('subject').value,$('eClass').value))return;
-let a=myAssignment();
-if(a)$('teacher').value=a.name;
-let data=[],bad='';
-document.querySelectorAll('#learners .row').forEach(r=>{
-let nameInput=r.querySelector('.nameInput');
-let n=r.dataset.name||(nameInput?nameInput.value.trim().toUpperCase():'');
-let caText=r.querySelector('.ca').value,exText=r.querySelector('.exam').value;
-if(!n||(caText===''&&exText===''))return;
-let ca=+caText||0,ex=+exText||0;
-if(ca<0||ca>20||ex<0||ex>80)bad=n;
-data.push({learner_name:n,class_name:$('eClass').value,subject:$('subject').value,term:$('eTerm').value,year:$('eYear').value,ca:ca,exam:ex,total:ca+ex,teacher_name:$('teacher').value.trim()});
-});
-if(bad){alert('Check scores for '+bad+'. AOI must be 0-20, EOT 0-80');return;}
-if(!data.length){alert('Enter at least one learner score');return;}
-let res=await db.from('scores').insert(data);
-if(res.error){$('msg').innerText=res.error.message+' Draft kept on phone.';return;}
-localStorage.removeItem(draftKey());
-$('draftMsg').innerText='';
-$('msg').innerText='Saved '+data.length+' scores ✅ Draft cleared.';
-}
-function levelInfo(t){
-if(t>=80)return['A','Exceptional','Applies knowledge and skills innovatively and creatively in real-life situations.'];
-if(t>=70)return['B','Outstanding','Applies knowledge and skills effectively in real-life situations.'];
-if(t>=60)return['C','Satisfactory','Applies knowledge and skills with some support.'];
-if(t>=50)return['D','Basic','Applies basic knowledge and skills with support.'];
-return['E','Elementary','Needs support to apply basic knowledge and skills.'];
-}
-function barHTML(total,level){
-return '<span class="totalScore">'+total+'</span><div class="barWrap"><div class="bar bar'+level+'" style="width:'+Math.max(0,Math.min(100,total))+'%"></div></div>';
-}
-function rankingFrom(rows){
-let byLearner={};
-rows.forEach(r=>{
-let key=r.learner_name.toUpperCase();
-if(!byLearner[key])byLearner[key]={name:key,subjects:{}};
-if(!byLearner[key].subjects[r.subject])byLearner[key].subjects[r.subject]=r.total;
-});
-return Object.values(byLearner).map(x=>{
-let vals=Object.values(x.subjects);
-return {name:x.name,count:vals.length,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
-}).sort((a,b)=>b.avg-a.avg);
-}
-function reportHTML(name,data,cls,term,year,nextTerm,fees,balance,ranking,extras){
-extras=extras||{};
-let rows='',sum=0,counts={A:0,B:0,C:0,D:0,E:0};
-data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
-rows+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+barHTML(r.total,info[0])+'</td><td><span class="badge badge'+info[0]+'">'+info[0]+'</span></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
-let avg=sum/data.length,overall=levelInfo(avg);
-let result=data.length<5?'Incomplete':avg>=70?'RESULT 1':avg>=50?'RESULT 2':'RESULT 3';
-let pos=ranking.findIndex(x=>x.name==name)+1;
-let complete=ranking.filter(x=>x.count>=5).length;
-let position=data.length<5?'Incomplete':pos+' / '+ranking.length+(complete<ranking.length?' *':'');
-let best=data.reduce((a,b)=>b.total>a.total?b:a),worst=data.reduce((a,b)=>b.total<a.total?b:a);
-let qrText="St Joseph's Vocational S.S. Kigando | "+name+" | "+cls+" Term "+term+" "+year+" | Average "+avg.toFixed(1)+"% | "+result;
-let qr='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(qrText);
-let attendance=extras.daysPresent?extras.daysPresent+' / '+(extras.totalDays||'-')+' days':'____ / '+(extras.totalDays||'____')+' days';
-return '<div class="oneReport">'
-+'<div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt">'
-+'<h2>ST. JOSEPH\'S VOCATIONAL S.S. KIGANDO</h2>'
-+'<p class="motto">"Curam Habe De Bono Nomine"</p>'
-+'<p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>'
-+'</div></div>'
-+'<p><span class="terminal">TERMINAL REPORT</span></p>'
-+'<p><b>Name:</b> '+name+' &nbsp; <b>Adm No:</b> '+(extras.admNo||'________')+' &nbsp; <b>Gender:</b> '+(extras.gender||'____')+'</p>'
-+'<p><b>Class:</b> '+cls+(extras.stream?' '+extras.stream:'')+' &nbsp; <b>Term:</b> '+term+' &nbsp; <b>Year:</b> '+year+'</p>'
-+'<table><colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:12%"><col style="width:8%"><col style="width:14%"><col style="width:25%"></colgroup>'
-+'<tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Achievement</th><th>Competency Remark</th></tr>'+rows+'</table>'
-+'<div class="summary">'
-+'<div class="box">Subjects<b>'+data.length+'</b></div>'
-+'<div class="box">Average<b>'+avg.toFixed(1)+'%</b>'+barHTML(Math.round(avg),overall[0])+'</div>'
-+'<div class="box">Overall Level<b><span class="badge badge'+overall[0]+'">'+overall[0]+'</span> '+overall[1]+'</b></div>'
-+'<div class="box">Position<b>'+position+'</b></div>'
-+'<div class="box">Result<b>'+result+'</b></div></div>'
-+'<p><b>Grade Summary:</b> <span class="badge badgeA">A:'+counts.A+'</span> <span class="badge badgeB">B:'+counts.B+'</span> <span class="badge badgeC">C:'+counts.C+'</span> <span class="badge badgeD">D:'+counts.D+'</span> <span class="badge badgeE">E:'+counts.E+'</span></p>'
-+'<p class="left"><b>Conduct:</b> '+(extras.conduct||'Good')+' &nbsp; <b>Attendance:</b> '+attendance+'</p>'
-+'<p class="left"><b>Next term begins:</b> '+nextTerm+' &nbsp; <b>Next term fees:</b> '+fees+' &nbsp; <b>Outstanding balance:</b> '+balance+'</p>'
-+'<p class="left"><b>Class Teacher Comment:</b> A '+(avg>=70?'commendable':'developing')+' performance from '+name.split(' ')[0]+'. Particularly strong in '+best.subject+', should keep working on '+worst.subject+'.</p>'
-+'<p class="left">Class Teacher: '+(extras.classTeacher||'__________________')+' &nbsp; Signature: __________________</p>'
-+'<p class="left"><b>Headteacher Comment:</b> '+(data.length<5?'Complete all subjects for final result.':avg>=70?'Good work. Keep working hard and keep the good name of the school.':avg>=50?'Promoted on trial. More effort needed next term.':'Not promoted. Repeat and improve.')+'</p>'
-+'<p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>'
-+'<p><img width="55" height="55" src="'+qr+'"></p>'
-+'<p style="font-size:10px">Scan to verify. * Provisional position. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>'
-+'</div>';
-}
-async function fetchClass(cls,term,year){
-let res=await db.from('scores').select('*').eq('class_name',cls).eq('term',term).eq('year',year).order('created_at',{ascending:false});
-if(res.error){alert(res.error.message);return null;}
-return res.data;
-}
-async function fetchRegister(cls){
-let res=await db.from('learners').select('*').eq('class_name',cls).order('created_at',{ascending:false});
-if(res.error)return {};
-let map={};
-res.data.forEach(r=>{
-let key=r.learner_name.toUpperCase();
-if(!map[key])map[key]=r;
-});
-return map;
-}
-function extrasFromRegister(reg,fallback){
-reg=reg||{};fallback=fallback||{};
-return {
-admNo:fallback.admNo||reg.adm_no||'',
-gender:fallback.gender||reg.gender||'',
-stream:fallback.stream||reg.stream||'',
-conduct:fallback.conduct||reg.conduct||'Good',
-daysPresent:fallback.daysPresent||reg.days_present||'',
-totalDays:fallback.totalDays||'',
-classTeacher:fallback.classTeacher||''
-};
-}
-function latestFor(rows,name){
-let latest={};
-rows.filter(r=>r.learner_name.toUpperCase()==name).forEach(r=>{if(!latest[r.subject])latest[r.subject]=r;});
-return Object.values(latest).sort((a,b)=>a.subject.localeCompare(b.subject));
-}
-async function loadReport(){
-if(!await requireLogin())return;
-let typed=$('learner').value.trim().toUpperCase();
-let rows=await fetchClass($('rClass').value,$('rTerm').value,$('rYear').value);
-if(!rows)return;
-let matches=[...new Set(rows.map(r=>r.learner_name.toUpperCase()).filter(n=>n.includes(typed)))];
-if(!matches.length){alert('No scores found for '+typed);return;}
-if(matches.length>1&&!matches.includes(typed)){alert('Many learners match. Choose full name:\n'+matches.slice(0,10).join('\n'));return;}
-let name=matches.includes(typed)?typed:matches[0];
-$('learner').value=name;
-let register=await fetchRegister($('rClass').value);
-let fallback={admNo:$('admNo').value.trim(),gender:$('gender').value,stream:$('stream').value.trim(),conduct:$('conduct').value,daysPresent:$('daysPresent').value,totalDays:$('totalDays').value,classTeacher:$('classTeacher').value.trim()};
-let extras=extrasFromRegister(register[name],fallback);
-$('singleReport').innerHTML=reportHTML(name,latestFor(rows,name),$('rClass').value,$('rTerm').value,$('rYear').value,$('nextTerm').value,$('fees').value,$('balance').value,rankingFrom(rows),extras);
-}
-async function loadAllReports(){
-if(!await requireAdmin())return;
-let rows=await fetchClass($('pClass').value,$('pTerm').value,$('pYear').value);
-if(!rows)return;
-let ranking=rankingFrom(rows);
-if(!ranking.length){alert('No scores found for this class');return;}
-let names=ranking.map(x=>x.name).sort();
-let register=await fetchRegister($('pClass').value);
-$('allReports').innerHTML=names.map(name=>{
-let fallback={stream:$('pStream').value.trim(),totalDays:$('pTotalDays').value,classTeacher:$('pClassTeacher').value.trim()};
-let extras=extrasFromRegister(register[name],fallback);
-return reportHTML(name,latestFor(rows,name),$('pClass').value,$('pTerm').value,$('pYear').value,$('pNextTerm').value,$('pFees').value,'UGX 0',ranking,extras);
-}).join('');
-$('pMsg').innerText='Loaded '+names.length+' reports ✅ Tap Print All below';
-window.scrollTo(0,document.body.scrollHeight);
-}
-async function loadMarksheet(){
-if(!await requireLogin())return;
-let rows=await fetchClass($('mClass').value,$('mTerm').value,$('mYear').value);
-if(!rows)return;
-let ranking=rankingFrom(rows);
-if(!ranking.length){alert('No scores found');return;}
-$('mInfo').innerHTML='<b>Class Marksheet:</b> '+$('mClass').value+' &nbsp; <b>Term:</b> '+$('mTerm').value+' &nbsp; <b>Year:</b> '+$('mYear').value+' &nbsp; <b>Learners:</b> '+ranking.length;
-let html='',classSum=0;
-ranking.forEach((x,i)=>{
-classSum+=x.avg;
-let result=x.count<5?'Incomplete':x.avg>=70?'RESULT 1':x.avg>=50?'RESULT 2':'RESULT 3';
-html+='<tr><td>'+(i+1)+'</td><td style="text-align:left">'+x.name+'</td><td>'+x.count+'</td><td>'+barHTML(x.avg.toFixed(1),levelInfo(x.avg)[0])+'</td><td><span class="badge badge'+levelInfo(x.avg)[0]+'">'+levelInfo(x.avg)[0]+'</span></td><td>'+result+'</td></tr>';
-});
-$('mRows').innerHTML=html;
-$('mSummary').innerHTML='<b>Class Average:</b> '+(classSum/ranking.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+ranking[0].name+' ('+ranking[0].avg.toFixed(1)+'%)';
-}
-async function loadChecker(){
-if(!await requireLogin())return;
-let cls=$('cClass').value;
-let rows=await fetchClass(cls,$('cTerm').value,$('cYear').value);
-if(!rows)return;
-let classSize=(classLists[cls]||[]).length;
-let enteredLearners=new Set(rows.map(r=>r.learner_name.toUpperCase()));
-if(!classSize)classSize=enteredLearners.size;
-$('cInfo').innerHTML='<b>Missing Subjects Checker:</b> '+cls+' &nbsp; <b>Term:</b> '+$('cTerm').value+' &nbsp; <b>Year:</b> '+$('cYear').value+' &nbsp; <b>Class Size:</b> '+classSize;
-let html='',notStarted=[];
-allSubjects.forEach(subject=>{
-let subjectRows=rows.filter(r=>r.subject==subject);
-let learners=new Set(subjectRows.map(r=>r.learner_name.toUpperCase()));
-let teachers=[...new Set(subjectRows.map(r=>r.teacher_name).filter(Boolean))].join(', ');
-let missing=Math.max(classSize-learners.size,0);
-if(learners.size==0)notStarted.push(subject);
-html+='<tr><td>'+subject+'</td><td>'+learners.size+'</td><td>'+classSize+'</td><td><b>'+missing+'</b></td><td>'+(teachers||'Not entered')+'</td></tr>';
-});
-$('cRows').innerHTML=html;
-$('cSummary').innerHTML='<b>Subjects not started:</b> '+(notStarted.length?notStarted.join(', '):'None ✅')+'<br><b>Learners with any score:</b> '+enteredLearners.size+' / '+classSize;
-let ranking=rankingFrom(rows).sort((a,b)=>a.count-b.count||a.name.localeCompare(b.name));
-$('cLearners').innerHTML=ranking.map(x=>'<tr><td>'+x.name+'</td><td>'+x.count+'</td><td>'+(x.count<5?'Incomplete':'OK')+'</td></tr>').join('')||'<tr><td colspan="3">No scores yet</td></tr>';
-}
-async function loadManage(){
-if(!await requireLogin())return;
-let typed=$('dLearner').value.trim().toUpperCase();
-if(!typed){alert('Type learner name');return;}
-let rows=await fetchClass($('dClass').value,$('dTerm').value,$('dYear').value);
-if(!rows)return;
-manageRows=rows.filter(r=>r.learner_name.toUpperCase().includes(typed)&&(!$('dSubject').value||r.subject==$('dSubject').value));
-$('dMsg').innerText='Found '+manageRows.length+' score rows';
-$('dRows').innerHTML=manageRows.map((r,i)=>'<tr><td>'+r.learner_name+'</td><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><button class="small" onclick="editScore('+i+')">Edit</button><button class="small blue" onclick="renameScore('+i+')">Rename</button><button class="small red" onclick="deleteScore('+i+')">Delete</button></td></tr>').join('')||'<tr><td colspan="6">No scores found</td></tr>';
-}
-async function deleteScore(i){
-if(!await requireAdmin())return;
-let r=manageRows[i];
-if(!confirm('Delete '+r.learner_name+' '+r.subject+' total '+r.total+'?'))return;
-let res=await db.from('scores').delete().eq('id',r.id);
-if(res.error){alert(res.error.message);return;}
-alert('Deleted ✅');
-loadManage();
-}
-async function editScore(i){
-let r=manageRows[i];
-if(!await requireAssignment(r.subject,r.class_name))return;
-let caText=prompt('AOI /20 for '+r.learner_name+' '+r.subject,r.ca);
-if(caText===null)return;
-let exText=prompt('EOT /80 for '+r.learner_name+' '+r.subject,r.exam);
-if(exText===null)return;
-let ca=+caText,ex=+exText;
-if(isNaN(ca)||isNaN(ex)||ca<0||ca>20||ex<0||ex>80){alert('AOI must be 0-20, EOT 0-80');return;}
-let res=await db.from('scores').update({ca:ca,exam:ex,total:ca+ex}).eq('id',r.id);
-if(res.error){alert(res.error.message);return;}
-alert('Updated ✅ New total '+(ca+ex));
-loadManage();
-}
-async function renameScore(i){
-if(!await requireAdmin())return;
-let r=manageRows[i];
-let newName=prompt('Correct learner name for '+r.subject+' score',r.learner_name.toUpperCase());
-if(newName===null)return;
-newName=newName.trim().toUpperCase();
-if(!newName){alert('Name cannot be empty');return;}
-let res=await db.from('scores').update({learner_name:newName}).eq('id',r.id);
-if(res.error){alert(res.error.message);return;}
-$('dLearner').value=newName;
-alert('Renamed ✅ '+newName);
-loadManage();
-}
-async function loadSubjectSheet(){
-if(!await requireLogin())return;
-let rows=await fetchClass($('sClass').value,$('sTerm').value,$('sYear').value);
-if(!rows)return;
-let latest={};
-rows.filter(r=>r.subject==$('sSubject').value).forEach(r=>{
-let key=r.learner_name.toUpperCase();
-if(!latest[key])latest[key]=r;
-});
-let data=Object.values(latest).sort((a,b)=>b.total-a.total);
-if(!data.length){alert('No scores found for this subject');return;}
-let teachers=[...new Set(data.map(r=>r.teacher_name).filter(Boolean))].join(', ');
-$('sInfo').innerHTML='<b>Subject Marksheet:</b> '+$('sSubject').value+' &nbsp; <b>Class:</b> '+$('sClass').value+' &nbsp; <b>Term:</b> '+$('sTerm').value+' &nbsp; <b>Year:</b> '+$('sYear').value+'<br><b>Teacher:</b> '+(teachers||'-')+' &nbsp; <b>Learners:</b> '+data.length;
-let sum=0,counts={A:0,B:0,C:0,D:0,E:0};
-$('sRows').innerHTML=data.map((r,i)=>{
-sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
-return '<tr><td>'+(i+1)+'</td><td>'+r.learner_name+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+barHTML(r.total,info[0])+'</td><td><span class="badge badge'+info[0]+'">'+info[0]+'</span> '+info[1]+'</td></tr>';
-}).join('');
-$('sSummary').innerHTML='<b>Subject Average:</b> '+(sum/data.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+data[0].learner_name+' ('+data[0].total+'%) &nbsp; <b>Lowest:</b> '+data[data.length-1].learner_name+' ('+data[data.length-1].total+'%)<br><b>Grade Summary:</b> A:'+counts.A+' B:'+counts.B+' C:'+counts.C+' D:'+counts.D+' E:'+counts.E+'<br><br>Subject Teacher: __________________ Signature: __________________';
-}
-function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
-async function downloadBackup(){
-if(!await requireAdmin())return;
-let query=db.from('scores').select('*').eq('term',$('bTerm').value).eq('year',$('bYear').value).order('class_name').order('learner_name').order('subject');
-if($('bClass').value)query=query.eq('class_name',$('bClass').value);
-let res=await query;
-if(res.error){alert(res.error.message);return;}
-if(!res.data.length){alert('No scores found to backup');return;}
-let lines=[['Learner Name','Class','Subject','Term','Year','AOI','EOT','Total','Teacher','Saved Date'].join(',')];
-res.data.forEach(r=>{
-lines.push([r.learner_name,r.class_name,r.subject,r.term,r.year,r.ca,r.exam,r.total,r.teacher_name||'',r.created_at||''].map(csvCell).join(','));
-});
-let blob=new Blob([lines.join('\n')],{type:'text/csv'});
-let a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='Kigando_Backup_'+($('bClass').value||'AllClasses').replace('.','')+'_Term'+$('bTerm').value+'_'+$('bYear').value+'.csv';
-document.body.appendChild(a);a.click();a.remove();
-$('bMsg').innerText='Downloaded '+res.data.length+' score rows ✅ Check Downloads folder';
-}
-async function saveLearner(){
-if(!await requireAdmin())return;
-let name=$('regName').value.trim().toUpperCase();
-if(!name){alert('Type learner name');return;}
-let data={
-learner_name:name,
-class_name:$('regClass').value,
-adm_no:$('regAdm').value.trim(),
-gender:$('regGender').value,
-stream:$('regStream').value.trim(),
-conduct:$('regConduct').value,
-days_present:$('regDays').value?+$('regDays').value:null
-};
-let res=await db.from('learners').insert(data);
-if(res.error){alert(res.error.message);return;}
-$('regMsg').innerText='Saved to Register ✅ '+name;
-loadRegister();
-}
-async function loadRegister(){
-if(!await requireAdmin())return;
-let register=await fetchRegister($('regClass').value);
-let list=Object.values(register).sort((a,b)=>a.learner_name.localeCompare(b.learner_name));
-$('regRows').innerHTML=list.map(r=>'<tr><td>'+r.learner_name+'</td><td>'+(r.adm_no||'')+'</td><td>'+(r.gender||'')+'</td><td>'+(r.stream||'')+'</td><td>'+(r.conduct||'')+' / '+(r.days_present||'')+' days</td></tr>').join('')||'<tr><td colspan="5">No learners in register yet</td></tr>';
-$('regMsg').innerText='Register learners: '+list.length;
-}
-function loadBulkRegister(){
-let list=classLists[$('bulkClass').value]||[];
-$('bulkRows').innerHTML='';
-list.forEach((name,i)=>{
-let d=document.createElement('div');d.className='row bulkRow';
-d.dataset.name=name;
-d.innerHTML='<div class="name">'+(i+1)+'. '+name+'</div><input class="bulkAdm" placeholder="Adm No"><select class="bulkGender"><option value="">Gender</option><option>Male</option><option>Female</option></select><input class="bulkDays" type="number" placeholder="Days">';
-$('bulkRows').appendChild(d);
-});
-$('bulkMsg').innerText='Loaded '+list.length+' learners. Fill Adm, Gender, Days, then Save All Register below.';
-}
-async function saveBulkRegister(){
-if(!await requireAdmin())return;
-let data=[];
-document.querySelectorAll('.bulkRow').forEach(r=>{
-let adm=r.querySelector('.bulkAdm').value.trim();
-let gender=r.querySelector('.bulkGender').value;
-let days=r.querySelector('.bulkDays').value;
-if(!adm&&!gender&&!days)return;
-data.push({
-learner_name:r.dataset.name,
-class_name:$('bulkClass').value,
-adm_no:adm,
-gender:gender,
-stream:$('bulkStream').value.trim(),
-conduct:$('bulkConduct').value,
-days_present:days?+days:null
-});
-});
-if(!data.length){alert('Fill at least one learner row');return;}
-let res=await db.from('learners').insert(data);
-if(res.error){alert(res.error.message);return;}
-$('bulkMsg').innerText='Saved '+data.length+' learners to Register ✅';
-$('regClass').value=$('bulkClass').value;
-loadRegister();
-}
-</script>
-</body>
-</html>
+<label>Term</label><input id="cTerm" value="3"><label>Year</label><input id="cYear" value="2026">
+<button onclick="loadChecker()">Check Missing Subjects</button></div>
+<div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt"><h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2><p class="motto">"Curam Habe De Bono Nomine"</p><p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006
