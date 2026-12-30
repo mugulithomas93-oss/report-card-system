@@ -47,7 +47,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 .oneReport{position:relative;page-break-after:always;border:5px double #6e1423;outline:2px solid #b8860b;outline-offset:-12px;padding:16px 14px;margin-bottom:20px;background:linear-gradient(180deg,#ffffff,#fffaf0);overflow:hidden}
 .oneReport::before{content:"";position:absolute;inset:0;background:url("IMG-20261230-WA5746.jpg") center center/430px no-repeat;opacity:.07;pointer-events:none}
 .oneReport>*{position:relative;z-index:1}
-@media print{button,.search,.tabs,#entry,#loginBox,#manage,#backup{display:none}body{background:#fff;margin:0}.card{border:0;padding:0}.oneReport{margin:0}}
+@media print{button,.search,.tabs,#entry,#loginBox,#manage,#backup,#register{display:none}body{background:#fff;margin:0}.card{border:0;padding:0}.oneReport{margin:0}}
 </style>
 </head>
 <body>
@@ -72,6 +72,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <button onclick="show('manage')">Manage</button>
 <button class="blue" onclick="show('subjectsheet')">Subject</button>
 <button onclick="show('backup')">Backup</button>
+<button class="blue" onclick="show('register')">Register</button>
 </div>
 <datalist id="names"></datalist>
 
@@ -100,17 +101,18 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div id="report" style="display:none">
 <div class="search">
 <h3>SEARCH LEARNER REPORT</h3>
+<p>Adm No, Gender, Stream, Conduct, Attendance auto-fill from Register if saved there.</p>
 <label>Learner Name</label><input id="learner" list="names" placeholder="Start typing name...">
-<label>Admission No</label><input id="admNo" placeholder="e.g. 2026/045">
+<label>Admission No</label><input id="admNo" placeholder="Leave blank if in Register">
 <label>Gender</label>
-<select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select>
+<select id="gender"><option value="">Select / Register</option><option>Male</option><option>Female</option></select>
 <label>Stream</label><input id="stream" placeholder="e.g. East / West / A">
 <label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="rTerm" value="3">
 <label>Year</label><input id="rYear" value="2026">
 <label>Conduct</label>
-<select id="conduct"><option>Very Good</option><option selected>Good</option><option>Fair</option><option>Needs Improvement</option></select>
-<label>Days Present</label><input id="daysPresent" type="number" placeholder="e.g. 78">
+<select id="conduct"><option value="">Register / Good</option><option>Very Good</option><option>Good</option><option>Fair</option><option>Needs Improvement</option></select>
+<label>Days Present</label><input id="daysPresent" type="number" placeholder="Leave blank if in Register">
 <label>Total School Days</label><input id="totalDays" type="number" value="85">
 <label>Class Teacher Name</label><input id="classTeacher" placeholder="Class teacher name">
 <label>Next Term Begins</label><input id="nextTerm" value="02 February 2027">
@@ -152,8 +154,9 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div id="printall" style="display:none">
 <div class="search">
 <h3>PRINT ALL CLASS REPORTS</h3>
+<p>Learner details auto-fill from Register.</p>
 <label>Class</label><select id="pClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Stream</label><input id="pStream" placeholder="e.g. East / West / A">
+<label>Stream</label><input id="pStream" placeholder="Default stream if not in Register">
 <label>Term</label><input id="pTerm" value="3">
 <label>Year</label><input id="pYear" value="2026">
 <label>Class Teacher Name</label><input id="pClassTeacher" placeholder="Class teacher name">
@@ -274,6 +277,28 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p id="bMsg"></p>
 <p class="left"><b>Advice:</b> Download backup after every subject entry day, and before printing reports. File opens in Excel / Google Sheets.</p>
 </div>
+
+<div id="register" style="display:none">
+<h3>LEARNER REGISTER</h3>
+<p>Login required to save. Details auto-fill on report cards.</p>
+<label>Learner Name</label><input id="regName" list="names" placeholder="KASUMBA MARTIN">
+<label>Class</label><select id="regClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Admission No</label><input id="regAdm" placeholder="2026/045">
+<label>Gender</label>
+<select id="regGender"><option value="">Select</option><option>Male</option><option>Female</option></select>
+<label>Stream</label><input id="regStream" placeholder="East">
+<label>Conduct</label>
+<select id="regConduct"><option>Very Good</option><option selected>Good</option><option>Fair</option><option>Needs Improvement</option></select>
+<label>Days Present</label><input id="regDays" type="number" placeholder="78">
+<button onclick="saveLearner()">Save Learner to Register</button>
+<p id="regMsg"></p>
+<button class="blue" onclick="loadRegister()">Load Register for Class Above</button>
+<table>
+<colgroup><col style="width:30%"><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:26%"></colgroup>
+<tr><th>Learner</th><th>Adm No</th><th>Gender</th><th>Stream</th><th>Conduct / Days</th></tr>
+<tbody id="regRows"><tr><td colspan="5">Load register above</td></tr></tbody>
+</table>
+</div>
 </div>
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
@@ -300,7 +325,7 @@ const classLists={
 "S.6":[]
 };
 function show(id){
-['entry','report','marksheet','printall','checker','manage','subjectsheet','backup'].forEach(x=>$(x).style.display=x==id?'block':'none');
+['entry','report','marksheet','printall','checker','manage','subjectsheet','backup','register'].forEach(x=>$(x).style.display=x==id?'block':'none');
 loadNames();
 }
 function loadClassList(){
@@ -413,6 +438,28 @@ let res=await db.from('scores').select('*').eq('class_name',cls).eq('term',term)
 if(res.error){alert(res.error.message);return null;}
 return res.data;
 }
+async function fetchRegister(cls){
+let res=await db.from('learners').select('*').eq('class_name',cls).order('created_at',{ascending:false});
+if(res.error)return {};
+let map={};
+res.data.forEach(r=>{
+let key=r.learner_name.toUpperCase();
+if(!map[key])map[key]=r;
+});
+return map;
+}
+function extrasFromRegister(reg,fallback){
+reg=reg||{};fallback=fallback||{};
+return {
+admNo:fallback.admNo||reg.adm_no||'',
+gender:fallback.gender||reg.gender||'',
+stream:fallback.stream||reg.stream||'',
+conduct:fallback.conduct||reg.conduct||'Good',
+daysPresent:fallback.daysPresent||reg.days_present||'',
+totalDays:fallback.totalDays||'',
+classTeacher:fallback.classTeacher||''
+};
+}
 function latestFor(rows,name){
 let latest={};
 rows.filter(r=>r.learner_name.toUpperCase()==name).forEach(r=>{if(!latest[r.subject])latest[r.subject]=r;});
@@ -427,7 +474,9 @@ if(!matches.length){alert('No scores found for '+typed);return;}
 if(matches.length>1&&!matches.includes(typed)){alert('Many learners match. Choose full name:\n'+matches.slice(0,10).join('\n'));return;}
 let name=matches.includes(typed)?typed:matches[0];
 $('learner').value=name;
-let extras={admNo:$('admNo').value.trim(),gender:$('gender').value,stream:$('stream').value.trim(),conduct:$('conduct').value,daysPresent:$('daysPresent').value,totalDays:$('totalDays').value,classTeacher:$('classTeacher').value.trim()};
+let register=await fetchRegister($('rClass').value);
+let fallback={admNo:$('admNo').value.trim(),gender:$('gender').value,stream:$('stream').value.trim(),conduct:$('conduct').value,daysPresent:$('daysPresent').value,totalDays:$('totalDays').value,classTeacher:$('classTeacher').value.trim()};
+let extras=extrasFromRegister(register[name],fallback);
 $('singleReport').innerHTML=reportHTML(name,latestFor(rows,name),$('rClass').value,$('rTerm').value,$('rYear').value,$('nextTerm').value,$('fees').value,$('balance').value,rankingFrom(rows),extras);
 }
 async function loadAllReports(){
@@ -436,8 +485,12 @@ if(!rows)return;
 let ranking=rankingFrom(rows);
 if(!ranking.length){alert('No scores found for this class');return;}
 let names=ranking.map(x=>x.name).sort();
-let extras={admNo:'',gender:'',stream:$('pStream').value.trim(),conduct:'Good',daysPresent:'',totalDays:$('pTotalDays').value,classTeacher:$('pClassTeacher').value.trim()};
-$('allReports').innerHTML=names.map(name=>reportHTML(name,latestFor(rows,name),$('pClass').value,$('pTerm').value,$('pYear').value,$('pNextTerm').value,$('pFees').value,'UGX 0',ranking,extras)).join('');
+let register=await fetchRegister($('pClass').value);
+$('allReports').innerHTML=names.map(name=>{
+let fallback={stream:$('pStream').value.trim(),totalDays:$('pTotalDays').value,classTeacher:$('pClassTeacher').value.trim()};
+let extras=extrasFromRegister(register[name],fallback);
+return reportHTML(name,latestFor(rows,name),$('pClass').value,$('pTerm').value,$('pYear').value,$('pNextTerm').value,$('pFees').value,'UGX 0',ranking,extras);
+}).join('');
 $('pMsg').innerText='Loaded '+names.length+' reports ✅ Tap Print All below';
 window.scrollTo(0,document.body.scrollHeight);
 }
@@ -562,6 +615,31 @@ a.href=URL.createObjectURL(blob);
 a.download='Kigando_Backup_'+($('bClass').value||'AllClasses').replace('.','')+'_Term'+$('bTerm').value+'_'+$('bYear').value+'.csv';
 document.body.appendChild(a);a.click();a.remove();
 $('bMsg').innerText='Downloaded '+res.data.length+' score rows ✅ Check Downloads folder';
+}
+async function saveLearner(){
+await checkLogin();
+if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+let name=$('regName').value.trim().toUpperCase();
+if(!name){alert('Type learner name');return;}
+let data={
+learner_name:name,
+class_name:$('regClass').value,
+adm_no:$('regAdm').value.trim(),
+gender:$('regGender').value,
+stream:$('regStream').value.trim(),
+conduct:$('regConduct').value,
+days_present:$('regDays').value?+$('regDays').value:null
+};
+let res=await db.from('learners').insert(data);
+if(res.error){alert(res.error.message);return;}
+$('regMsg').innerText='Saved to Register ✅ '+name;
+loadRegister();
+}
+async function loadRegister(){
+let register=await fetchRegister($('regClass').value);
+let list=Object.values(register).sort((a,b)=>a.learner_name.localeCompare(b.learner_name));
+$('regRows').innerHTML=list.map(r=>'<tr><td>'+r.learner_name+'</td><td>'+(r.adm_no||'')+'</td><td>'+(r.gender||'')+'</td><td>'+(r.stream||'')+'</td><td>'+(r.conduct||'')+' / '+(r.days_present||'')+' days</td></tr>').join('')||'<tr><td colspan="5">No learners in register yet</td></tr>';
+$('regMsg').innerText='Register learners: '+list.length;
 }
 </script>
 </body>
