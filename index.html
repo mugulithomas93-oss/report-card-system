@@ -3,7 +3,8 @@
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>St. Joseph's Kigando Report System</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.onerror=function(m){alert('Error: '+m)};</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:Georgia,Arial;background:#e8e0e3;margin:0}
@@ -14,15 +15,13 @@ h2{color:#6e1423;font-size:19px;letter-spacing:1px}
 .logo{width:110px;height:110px;object-fit:contain;display:block;margin:auto}
 .header{display:flex;align-items:center;gap:8px;border-bottom:4px double #b8860b;padding-bottom:5px}
 .header img{width:82px;height:82px;object-fit:contain}
-.header .txt{flex:1}
-.header p{margin:1px;font-size:11px}
+.header .txt{flex:1}.header p{margin:1px;font-size:11px}
 .terminal{background:#6e1423;color:#fff;border:2px solid #b8860b;display:inline-block;padding:5px 24px;font-weight:bold;letter-spacing:3px;margin:6px auto;border-radius:20px}
 table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed;word-wrap:break-word;background:rgba(255,255,255,.92)}
 th,td{border:1px solid #8a5a64;padding:3px 2px;text-align:center}
 th{background:linear-gradient(#8b1e35,#5c0f1f);color:#fff;letter-spacing:.5px}
 tr:nth-child(even) td{background:#fdf2f4}
-td:first-child{text-align:left;font-weight:bold;color:#6e1423}
-td:last-child{text-align:left}
+td:first-child{text-align:left;font-weight:bold;color:#6e1423}td:last-child{text-align:left}
 .badge{display:inline-block;min-width:24px;padding:3px 7px;border-radius:12px;color:#fff;font-weight:bold;font-family:Arial}
 .badgeA{background:#1e8e3e}.badgeB{background:#1565c0}.badgeC{background:#ef6c00}.badgeD{background:#6a1b9a}.badgeE{background:#c62828}
 .totalScore{font-weight:bold;color:#6e1423;font-size:12px}
@@ -68,29 +67,26 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <button class="blue" onclick="show('register')">Register</button>
 </div>
 <datalist id="names"></datalist>
-
 <div id="entry">
 <h3>TEACHER SCORE ENTRY</h3><p><b>St. Joseph's Vocational S.S. Kigando</b></p>
 <p>Draft auto-saves on this phone as you type. Save only your assigned subject/class.</p>
 <label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas" oninput="saveDraft()">
 <label>Class</label><select id="eClass" onchange="loadClassList()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Subject</label><select id="subject" onchange="loadClassList()">
-<option>English Language</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option selected>Geography</option><option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option><option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option><option>Art and Design</option><option>Physical Education</option><option>Music</option></select>
+<label>Subject</label><select id="subject" onchange="loadClassList()"><option>English Language</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option selected>Geography</option><option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option><option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option><option>Art and Design</option><option>Physical Education</option><option>Music</option></select>
 <label>Term</label><input id="eTerm" value="3" onchange="loadClassList()">
 <label>Year</label><input id="eYear" value="2026" onchange="loadClassList()">
-<p id="draftMsg"></p><p><b>No. Learner Name &nbsp; AOI /20 &nbsp; EOT /80</b></p>
+<p id="draftMsg"></p><p><b>No. Learner Name AOI /20 EOT /80</b></p>
 <div id="learners"></div>
 <button class="blue" onclick="addBlankRow()">+ Add Learner</button>
 <button onclick="saveAll()">Save All Scores</button>
 <button class="red" onclick="clearDraft()">Clear Draft</button><p id="msg"></p>
 </div>
-
 <div id="report" style="display:none"><div class="search">
-<h3>SEARCH LEARNER REPORT</h3><p>Login required. Adm No, Gender, Stream, Conduct, Attendance auto-fill from Register.</p>
+<h3>SEARCH LEARNER REPORT</h3><p>Login required. Details auto-fill from Register.</p>
 <label>Learner Name</label><input id="learner" list="names" placeholder="Start typing name...">
 <label>Admission No</label><input id="admNo" placeholder="Leave blank if in Register">
 <label>Gender</label><select id="gender"><option value="">Select / Register</option><option>Male</option><option>Female</option></select>
-<label>Stream</label><input id="stream" placeholder="e.g. East / West / A">
+<label>Stream</label><input id="stream" placeholder="East / West / A">
 <label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="rTerm" value="3"><label>Year</label><input id="rYear" value="2026">
 <label>Conduct</label><select id="conduct"><option value="">Register / Good</option><option>Very Good</option><option>Good</option><option>Fair</option><option>Needs Improvement</option></select>
@@ -102,31 +98,195 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Outstanding Balance</label><input id="balance" value="UGX 0">
 <button onclick="loadReport()">Load Report</button></div>
 <div id="singleReport"></div><button class="blue" onclick="window.print()">Print / Save PDF</button></div>
-
 <div id="marksheet" style="display:none"><div class="search"><h3>CLASS MARKSHEET</h3>
 <label>Class</label><select id="mClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="mTerm" value="3"><label>Year</label><input id="mYear" value="2026">
 <button onclick="loadMarksheet()">Load Marksheet</button></div>
 <div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt"><h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2><p class="motto">"Curam Habe De Bono Nomine"</p><p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p></div></div>
 <p id="mInfo"><b>Class Marksheet</b></p>
-<table><colgroup><col style="width:10%"><col style="width:38%"><col style="width:14%"><col style="width:14%"><col style="width:12%"><col style="width:12%"></colgroup>
-<tr><th>Rank</th><th>Learner Name</th><th>Subjects</th><th>Average %</th><th>Level</th><th>Result</th></tr>
+<table><tr><th>Rank</th><th>Learner Name</th><th>Subjects</th><th>Average %</th><th>Level</th><th>Result</th></tr>
 <tbody id="mRows"><tr><td colspan="6">Load marksheet above</td></tr></tbody></table>
 <p id="mSummary"></p><button class="blue" onclick="window.print()">Print / Save PDF</button></div>
-
-<div id="printall" style="display:none"><div class="search"><h3>PRINT ALL CLASS REPORTS - ADMIN ONLY</h3><p>Learner details auto-fill from Register.</p>
+<div id="printall" style="display:none"><div class="search"><h3>PRINT ALL CLASS REPORTS - ADMIN ONLY</h3>
 <label>Class</label><select id="pClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
-<label>Stream</label><input id="pStream" placeholder="Default stream if not in Register">
+<label>Stream</label><input id="pStream" placeholder="Default stream">
 <label>Term</label><input id="pTerm" value="3"><label>Year</label><input id="pYear" value="2026">
-<label>Class Teacher Name</label><input id="pClassTeacher" placeholder="Class teacher name">
+<label>Class Teacher Name</label><input id="pClassTeacher">
 <label>Total School Days</label><input id="pTotalDays" type="number" value="85">
 <label>Next Term Begins</label><input id="pNextTerm" value="02 February 2027">
 <label>Next Term Fees</label><input id="pFees" value="UGX 370,000">
 <button onclick="loadAllReports()">Load All Reports</button><p id="pMsg"></p></div>
 <div id="allReports"></div><button class="blue" onclick="window.print()">Print All / Save PDF</button></div>
-
 <div id="checker" style="display:none"><div class="search"><h3>MISSING SUBJECTS CHECKER</h3>
 <label>Class</label><select id="cClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="cTerm" value="3"><label>Year</label><input id="cYear" value="2026">
 <button onclick="loadChecker()">Check Missing Subjects</button></div>
-<div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt"><h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2><p class="motto">"Curam Habe De Bono Nomine"</p><p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006
+<div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt"><h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2><p class="motto">"Curam Habe De Bono Nomine"</p><p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p></div></div>
+<p id="cInfo"><b>Missing Subjects Checker</b></p>
+<table><tr><th>Subject</th><th>Entered</th><th>Class Size</th><th>Missing</th><th>Teacher</th></tr>
+<tbody id="cRows"><tr><td colspan="5">Check above</td></tr></tbody></table><p id="cSummary" class="left"></p>
+<h3>Learners With Few Subjects</h3>
+<table><tr><th>Learner Name</th><th>Subjects</th><th>Status</th></tr>
+<tbody id="cLearners"><tr><td colspan="3">Check above</td></tr></tbody></table>
+<button class="blue" onclick="window.print()">Print / Save PDF</button></div>
+<div id="manage" style="display:none"><h3>EDIT / RENAME / DELETE SCORE</h3><p>Edit: assigned teacher or admin. Rename and Delete: admin only.</p>
+<label>Learner Name</label><input id="dLearner" list="names" placeholder="NANTEZA SHARIFAH">
+<label>Class</label><select id="dClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Subject</label><select id="dSubject"><option value="">All Subjects</option><option>English Language</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Geography</option><option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option><option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option><option>Art and Design</option><option>Physical Education</option><option>Music</option></select>
+<label>Term</label><input id="dTerm" value="3"><label>Year</label><input id="dYear" value="2026">
+<button onclick="loadManage()">Search Scores</button><p id="dMsg"></p>
+<table><tr><th>Learner</th><th>Subject</th><th>AOI</th><th>EOT</th><th>Total</th><th>Action</th></tr>
+<tbody id="dRows"><tr><td colspan="6">Search above</td></tr></tbody></table></div>
+<div id="subjectsheet" style="display:none"><div class="search"><h3>SUBJECT MARKSHEET</h3>
+<label>Class</label><select id="sClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Subject</label><select id="sSubject"><option>English Language</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option selected>Geography</option><option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option><option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option><option>Art and Design</option><option>Physical Education</option><option>Music</option></select>
+<label>Term</label><input id="sTerm" value="3"><label>Year</label><input id="sYear" value="2026">
+<button onclick="loadSubjectSheet()">Load Subject Marksheet</button></div>
+<div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt"><h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2><p class="motto">"Curam Habe De Bono Nomine"</p><p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p></div></div>
+<p id="sInfo"><b>Subject Marksheet</b></p>
+<table><tr><th>Rank</th><th>Learner Name</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th></tr>
+<tbody id="sRows"><tr><td colspan="6">Load above</td></tr></tbody></table><p id="sSummary" class="left"></p>
+<button class="blue" onclick="window.print()">Print / Save PDF</button></div>
+<div id="backup" style="display:none"><h3>BACKUP EXPORT - ADMIN ONLY</h3>
+<label>Class</label><select id="bClass"><option value="">All Classes</option><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Term</label><input id="bTerm" value="3"><label>Year</label><input id="bYear" value="2026">
+<button onclick="downloadBackup()">Download Backup CSV</button><p id="bMsg"></p></div>
+<div id="register" style="display:none"><h3>LEARNER REGISTER - ADMIN ONLY</h3>
+<label>Learner Name</label><input id="regName" list="names" placeholder="KASUMBA MARTIN">
+<label>Class</label><select id="regClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Admission No</label><input id="regAdm" placeholder="2026/045">
+<label>Gender</label><select id="regGender"><option value="">Select</option><option>Male</option><option>Female</option></select>
+<label>Stream</label><input id="regStream" placeholder="East">
+<label>Conduct</label><select id="regConduct"><option>Very Good</option><option selected>Good</option><option>Fair</option><option>Needs Improvement</option></select>
+<label>Days Present</label><input id="regDays" type="number" placeholder="78">
+<button onclick="saveLearner()">Save Learner to Register</button><p id="regMsg"></p>
+<button class="blue" onclick="loadRegister()">Load Register for Class Above</button>
+<table><tr><th>Learner</th><th>Adm No</th><th>Gender</th><th>Stream</th><th>Conduct / Days</th></tr>
+<tbody id="regRows"><tr><td colspan="5">Load register above</td></tr></tbody></table>
+<h3>BULK REGISTER ENTRY - ADMIN ONLY</h3>
+<label>Bulk Class</label><select id="bulkClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Stream for All</label><input id="bulkStream" value="East">
+<label>Conduct for All</label><select id="bulkConduct"><option>Very Good</option><option selected>Good</option><option>Fair</option><option>Needs Improvement</option></select>
+<button class="blue" onclick="loadBulkRegister()">Load Class List</button>
+<p><b>Learner Name Adm No Gender Days</b></p><div id="bulkRows"></div>
+<button onclick="saveBulkRegister()">Save All Register</button><p id="bulkMsg"></p></div>
+</div>
+<script>
+var NL=String.fromCharCode(10);
+var db=null;
+try{db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");}catch(e){alert("Supabase failed to load: "+e.message);}
+function $(id){return document.getElementById(id);}
+var adminEmails=["mugulithomas93@gmail.com"];
+var teacherAssignments={
+"mugulithomas93@gmail.com":{name:"Muguli Thomas",assignments:[{subject:"Geography",classes:["S.1","S.2","S.3","S.4","S.5","S.6"]},{subject:"History",classes:["S.2"]}]},
+"tumusiimejairus52@gmail.com":{name:"Tumusiime Jairus",assignments:[{subject:"History",classes:["S.1","S.3","S.4","S.5","S.6"]}]}
+};
+var currentUser=null,manageRows=[];
+function isAdmin(){return currentUser&&adminEmails.indexOf(currentUser.email.toLowerCase())>=0;}
+function myAssignment(){if(!currentUser)return null;return teacherAssignments[currentUser.email.toLowerCase()]||null;}
+function assignmentText(){var a=myAssignment();if(isAdmin())return "Assignment: Admin all subjects/classes";if(!a)return "Assignment: Not assigned yet. Contact admin.";return "Assignment: "+a.assignments.map(function(x){return x.subject+" "+x.classes.join(", ");}).join(" | ");}
+function canTeach(subject,cls){if(isAdmin())return true;var a=myAssignment();if(!a)return false;return a.assignments.some(function(x){return x.subject==subject&&x.classes.indexOf(cls)>=0;});}
+async function requireAssignment(subject,cls){if(!await requireLogin())return false;if(canTeach(subject,cls))return true;alert("Not your assigned subject/class. "+assignmentText());return false;}
+async function checkLogin(){if(!db){$("loginStatus").innerText="Supabase not loaded. Check internet and refresh.";return false;}var res=await db.auth.getSession();currentUser=res.data.session?res.data.session.user:null;$("loginStatus").innerText=currentUser?"Logged in as "+currentUser.email+" "+(isAdmin()?"ADMIN":"TEACHER"):"Teacher login required";$("assignmentInfo").innerText=currentUser?assignmentText():"";var a=myAssignment();if(a)$("teacher").value=a.name;return !!currentUser;}
+async function requireLogin(){if(await checkLogin())return true;alert("Please login first. Learner marks are private.");window.scrollTo(0,0);return false;}
+async function requireAdmin(){if(!await requireLogin())return false;if(isAdmin())return true;alert("Admin only. Contact Muguli Thomas.");return false;}
+async function login(){if(!db){alert("Supabase not loaded. Refresh page.");return;}var res=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(res.error){alert(res.error.message);return;}await checkLogin();alert("Login successful "+(isAdmin()?"ADMIN":"TEACHER")+NL+assignmentText());}
+async function logout(){if(!db)return;await db.auth.signOut();await checkLogin();alert("Logged out");}
+async function changePassword(){if(!await requireLogin())return;var p=$("newPassword").value;if(p.length<6){alert("New password must be at least 6 characters");return;}if(p!==$("confirmPassword").value){alert("Passwords do not match");return;}var res=await db.auth.updateUser({password:p});if(res.error){alert(res.error.message);return;}$("newPassword").value="";$("confirmPassword").value="";$("passwordMsg").innerText="Password changed successfully.";alert("Password changed successfully");}
+var allSubjects=["English Language","Mathematics","Biology","Chemistry","Physics","Geography","History","CRE","ICT","Agriculture","Luganda","Kiswahili","Entrepreneurship","Art and Design","Physical Education","Music"];
+var classLists={
+"S.1":["NAKIMERA VANESA","NAKASAGGA ELIZABETH","TURIZIAH MARIAM","HOPE CATRINAH","NASSIWA NORAH","KISUULE EDWARD","BABIRYE TRACY","NAKIBUULE JESCA","NABULYA AGNES","NANZIRI KUDRA","TWINOMUJUNI SAM","SSEKAMALA RAHAB","KAKEESI PATRICK","LUTIMA TRAVOUR","NATULINDA GERALD","MUKANGUZI ALOYSIOUS","MATOVU SIMON","NAKAGGWA YASINTA","MUGISHA DAVID","ZUENA MARY CAROL","NAJJUMA MARY GLADYS","KAVUMA FRED","SSENYINGO EDWARD","ABDUL KALIMU KALUNDA","NAMATANJA CATHERINE","SSENTEZA ISAAC","ZZIKIA EDRINE","KULUMBA GERALD","NANFUKA PIONAH","NABUNYA ROBINAH","NAKASAANA IRENE","NAKANKWAGI BENITAH","NAGYOPE KABULUKU JOSEPH","KASOKA JACKSON","BUKIRWA MARY KEVIN","NAKYAMBADDE DOREEN","NAMANDE OLIVER","MUHUMUZA FRANK","SSENINDE RONALD","MAKANGA JOSHUA","MBABAZI LETICIA","TUKAMUHEBWA PAUL","NAKATO BENITA","NAMAKULA GLORIA","NAMATOVU IRENE","MUTABAAZI MIKE","NANNYONGA REGINAH","OGEMA SAMUEL","KIFUKO RACHEAL","LUTALO JOLAM","TUMUKUNDE FRANK","YAMULEMYE THIERY","NABAKWEESI MEBLE","JOUKO INNOCENT","NALUNKUUMA IRENE","MUSIIMIRE FREDRICK","SSEMITINGO KEGAN","MAKWEJJE EDRINE","NAMWANJE CHRISTINE BABIRYE","SSENTONDO EDWARD","NAKIMERA MARY","NALUTAAYA JACKLINE","OTUKEI JOSHUA","SSEMPIIJJA IDDI SHAFIK","NASJAKA MARIA MEDRINE","ATUHAIRE FLORENCE"],
+"S.2":["AKANKWASA IRENE","ALINAITWE ROBINSON","AINEMBABAZI ROSEMARY","BIIRA MEDRINE","BUKENYA VICENT","BYARUHANGA AMON","BYARUHANGA EVANS","IRANKUNDA FAITH","KABUGO SULAIT","KAGULIRE JONATHAN","KASUMBA MARTIN","KATEREGA TIMOTHY","KAAYA NICHOLAS","KIRABO ANGELLA","KISEKKA DENIS","KIMULI RAJAB","KINTU RABISON","LUGAYIZI KEVIN","LUNKUSE MARIAM","MBABAZI ANNET","MAGUMBA ERIC","MAKANGA THOMAS","MANIRAGABA PIUS","MIRIMU ALEX","MIREMBE PASKLEN","MBABAZI CHRISTINE","MUBIRU SIMON PETER","MUGWANYA MARVIN","MULO PAUL TRAVOR","MUTEBI HABIBU","MUTONI PROSPER","NABUGUZI CHRISTINE","NABUUFU SCOVIA","NAGAWA FLORENCE","NAJJUUKO BEATRICE","NAKALEMA CHRISTINE","NAKALEMA JANE","NAKALEMBE FLAVIA","NAKANJAKO SHIRAT","NAKATEREGGA DOREEN","NAKASUMBA OLIVER","NAKATO FAHIMAH","NAKIBUULE CATHERINE","NALUBEGA ESTHER","NALUBEGA EVA","NALUBEGA PROSCOVIA","NALUBAALE FATUMAH","NALWEYISO CAROL","NAMAGANDA BETTY","NAMATOVU JACKLINE","NAMUGAMBE HELLEN","NAMUGENYI KELVIN","NAMUGOOMA FARIDAH","NAMBALIRWA HARRIET","NANDERE SAMUEL","NANFUKA JACKIE EVELYN","NANTEZA SHARIFAH","NANYANZI ANGEL","NANZIRI PAULINE","NASHEMEZA JANET","NZAYISENGA VENOCITY","NIMUSIIMA PRAISE","NSUBUGA VINCENT","NSUNGWA PEACE","OWOMUGISHA JORDAN","SENTAMU DAN","SSEBBANDEKE RYAN","SSALI JEREMIAH","SSEBUNYA TENDO","SSEKITO FAUZAN","SSEMUGA JUDE","SSEBUGUZI CALVIN","TUKAMUSHABA ANDREW","TUMUSIIME GODFREY","TUMWESIGE BRIAN","TUYIMBAZE JANE","UWINJENEYE JEMIMAH","WASWA ENOCK","NABWAMI SHERITAH","YIKPARWOTH MARY IMMACULATE","NAKIGOZI NABIIRAH","LUKWAGO NAJIBU","BYAMUGISHA WILLIAM","NABBUMBA JACKLINE","BAKURUMPAGI JOSEPH","SSENYONJO DENIS"],
+"S.3":["NAMYENYA IMMACULATE","NABUKENYA MOUREEN PRINCES","WANYANA TEDDY MARIA","WIMUWE STELLA","NAMIRIMU BIIRA","NAMBAJA NOLINE","DDAMBYA MARIA PETRONILA","NAMPKERA JOAN SANDRA","NAMUBIRU FAITH","NAKALEMA ROBINAH PRAISE","TUKAMUSIIMA ANITAH","UWASE SORANGE","MULUGI MARY","NAMIRIMU JOAN","AMUTUHIRE CATHERINE","MUTONI JOAN","NAKATE FAVOUR","EKINAMUSHABIRE CHRISTIAN","NANONO HARIET","NAMIREMBE ROSE","NINSIIMA KIANAH GRACE","SSEMANDA RAMATHAN FAHADI","MUMBYA REAGAN","SSENYANGE ANDREW","AKANKUNDA MIRA","KYAGALANYI JACKSON","KYASIIMIRE PROMISE","MUWAWU JORAM","MUMBYA COLLINE","NAMAGANDA SHAKIRAH","TUMWEFU OLIVIE","MUKANTAGANIRA LORANCY","NABIRYE BETTY","NAKAWEJA ANGEL","KATONGOLE JACKSON"],
+"S.4":["NANYONJO RODAT AKIKI","NDAGIRE SAIDAT","NAMULEME COSTA","NAKAYIMA LYDIA","SSEKIYANA MATHIAS","NAMUGANGA JANET","NABUKALU PHOEBE","NAKIYANA ROSEMARY","NAKYAMBADE MARIA","KASEETA JONAS","KAAHWA BRIAN","SSEMAGANDA DANIEL","BABIRYE JACKLINE","KYOMUGISHA VANESA","NAKIRYOWA SHAMIRAH","MUGISHA JOEL","NANTAYI NIGHT","MULINDWA CHARLES","NDWAMANYI VICTOR","NALUBIRI BASNATRINAH","NAMULEME JOAN","EFARWOT TRINITY","NANYONGA JACKLINE KAYITA","ATIM PENINAH GUMIRA","SSEMAKULA TIMOTHY","KYAGULANYI PETER","NAMATA SHAHITAH","ARADUKUNDA OLIVE","MASIKA RUTH","TUMWESIGE JOHN","MUSUMETTA JENIPHER","THEMBO PHILIPO","BAHIMBISIMBWE DERICK","BASIBA EMMANUEL PIUS","KATEREGA KEVIN","NABUKEERA SILVIA","KATUSHABE ALLEN","NAYEBARE FORTUNATE","KALUNGI RAMATHAN","NAKYANZI SCOVIA","TURYAHABWE GEREINAZIO","NAMUBIRU JOVIA","BYAMUGISHA VICENT","ABITEGEKA DESMOND","TURYAHABWE SYRUS","KIRUNGI ISAAC","KWAGALA SHEKINAH","NAKATO EYVALINE","BAKAZA MARIA","KIBIRIGE ANGELO","AINEMBABAZI PRIMAH","SUVINA BRUNO","SSEBUNYIKA KEVIN","TUMUKUNDE EMMANUEL","SSEKIKITIE MEAN","MAKILINGA NOLINE","JAYEBWA GILBERT","KAGWA GEORGE WILLIAM","MUVUGA GEORGE","MUTAHE JATITAH","NANFUKA ANITAH"],
+"S.5":["NAKAWUKI RASHIDAH","NALUBEGA SHAKIRAH","ANKUNDA MARIA GUDULA","TUMUKUNDE ALLAN","NASAAZI ANNET","NAMARA JOZIAAH"],
+"S.6":[]
+};
+function show(id){["entry","report","marksheet","printall","checker","manage","subjectsheet","backup","register"].forEach(function(x){$(x).style.display=x==id?"block":"none";});loadNames();}
+function draftKey(){return "kigandoDraft_"+$("eClass").value+"_"+$("subject").value+"_"+$("eTerm").value+"_"+$("eYear").value;}
+function saveDraft(){var scores={};document.querySelectorAll("#learners .row").forEach(function(r){if(!r.dataset.name)return;var ca=r.querySelector(".ca").value,ex=r.querySelector(".exam").value;if(ca!==""||ex!=="")scores[r.dataset.name]={ca:ca,exam:ex};});localStorage.setItem(draftKey(),JSON.stringify({teacher:$("teacher").value,scores:scores}));var c=Object.keys(scores).length;if(c)$("draftMsg").innerText="Draft auto-saved on phone: "+c+" learners";}
+function loadDraft(){try{var draft=JSON.parse(localStorage.getItem(draftKey())||"null");if(!draft)return;var a=myAssignment();if(a)$("teacher").value=a.name;else if(draft.teacher)$("teacher").value=draft.teacher;var c=0;document.querySelectorAll("#learners .row").forEach(function(r){var s=draft.scores[r.dataset.name];if(s){r.querySelector(".ca").value=s.ca;r.querySelector(".exam").value=s.exam;c++;}});if(c)$("draftMsg").innerText="Draft restored: "+c+" learners";}catch(e){}}
+function clearDraft(){localStorage.removeItem(draftKey());$("draftMsg").innerText="Draft cleared.";loadClassList();}
+function loadClassList(){var list=classLists[$("eClass").value]||[];$("learners").innerHTML="";$("draftMsg").innerText="";list.forEach(function(name,i){var d=document.createElement("div");d.className="row";d.innerHTML='<div class="name">'+(i+1)+". "+name+'</div><input class="ca" type="number" placeholder="AOI" oninput="saveDraft()"><input class="exam" type="number" placeholder="EOT" oninput="saveDraft()">';d.dataset.name=name;$("learners").appendChild(d);});if(!list.length)addBlankRow();loadDraft();checkLogin();loadNames();}
+function addBlankRow(){var d=document.createElement("div");d.className="row";d.innerHTML='<input class="nameInput" list="names" placeholder="Add learner name" style="flex:2"><input class="ca" type="number" placeholder="AOI"><input class="exam" type="number" placeholder="EOT">';$("learners").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"center"});}
+async function loadNames(){var cls=$("report").style.display!="none"?$("rClass").value:$("eClass").value;var list=classLists[cls]||[];var dbNames=[];if(db){var res=await db.from("scores").select("learner_name").eq("class_name",cls);if(!res.error)dbNames=res.data.map(function(r){return r.learner_name.toUpperCase();});}var unique=Array.from(new Set(list.concat(dbNames))).sort();$("names").innerHTML=unique.map(function(n){return '<option value="'+n+'">';}).join("");}
+loadClassList();
+async function saveAll(){
+if(!await requireAssignment($("subject").value,$("eClass").value))return;
+var a=myAssignment();if(a)$("teacher").value=a.name;
+var data=[],bad="";
+document.querySelectorAll("#learners .row").forEach(function(r){
+var ni=r.querySelector(".nameInput");
+var n=r.dataset.name||(ni?ni.value.trim().toUpperCase():"");
+var caText=r.querySelector(".ca").value,exText=r.querySelector(".exam").value;
+if(!n||(caText===""&&exText===""))return;
+var ca=+caText||0,ex=+exText||0;
+if(ca<0||ca>20||ex<0||ex>80)bad=n;
+data.push({learner_name:n,class_name:$("eClass").value,subject:$("subject").value,term:$("eTerm").value,year:$("eYear").value,ca:ca,exam:ex,total:ca+ex,teacher_name:$("teacher").value.trim()});
+});
+if(bad){alert("Check scores for "+bad+". AOI 0-20, EOT 0-80");return;}
+if(!data.length){alert("Enter at least one learner score");return;}
+var exRes=await db.from("scores").select("id,learner_name").eq("class_name",$("eClass").value).eq("subject",$("subject").value).eq("term",$("eTerm").value).eq("year",$("eYear").value);
+if(exRes.error){$("msg").innerText=exRes.error.message+" Draft kept on phone.";return;}
+var existing={};exRes.data.forEach(function(r){existing[r.learner_name.trim().toUpperCase()]=r.id;});
+var toInsert=[],updated=0;
+for(var i=0;i<data.length;i++){var row=data[i];var id=existing[row.learner_name.trim().toUpperCase()];
+if(id){var up=await db.from("scores").update({ca:row.ca,exam:row.exam,total:row.total,teacher_name:row.teacher_name}).eq("id",id);if(up.error){$("msg").innerText=up.error.message+" Draft kept.";return;}updated++;}
+else toInsert.push(row);}
+if(toInsert.length){var res=await db.from("scores").insert(toInsert);if(res.error){$("msg").innerText=res.error.message+" Draft kept.";return;}}
+localStorage.removeItem(draftKey());$("draftMsg").innerText="";
+$("msg").innerText="Saved "+toInsert.length+" new, updated "+updated+" scores. Draft cleared.";
+}
+function levelInfo(t){if(t>=80)return["A","Exceptional","Applies knowledge and skills innovatively and creatively in real-life situations."];if(t>=70)return["B","Outstanding","Applies knowledge and skills effectively in real-life situations."];if(t>=60)return["C","Satisfactory","Applies knowledge and skills with some support."];if(t>=50)return["D","Basic","Applies basic knowledge and skills with support."];return["E","Elementary","Needs support to apply basic knowledge and skills."];}
+function barHTML(total,level){return '<span class="totalScore">'+total+'</span><div class="barWrap"><div class="bar bar'+level+'" style="width:'+Math.max(0,Math.min(100,total))+'%"></div></div>';}
+function rankingFrom(rows){var by={};rows.forEach(function(r){var k=r.learner_name.toUpperCase();if(!by[k])by[k]={name:k,subjects:{}};if(!by[k].subjects[r.subject])by[k].subjects[r.subject]=r.total;});return Object.values(by).map(function(x){var v=Object.values(x.subjects);return{name:x.name,count:v.length,avg:v.reduce(function(a,b){return a+b;},0)/v.length};}).sort(function(a,b){return b.avg-a.avg;});}
+function reportHTML(name,data,cls,term,year,nextTerm,fees,balance,ranking,extras){
+extras=extras||{};var rows="",sum=0,counts={A:0,B:0,C:0,D:0,E:0};
+data.forEach(function(r){sum+=r.total;var info=levelInfo(r.total);counts[info[0]]++;rows+="<tr><td>"+r.subject+"<br><small>"+(r.teacher_name||"")+"</small></td><td>"+r.ca+"</td><td>"+r.exam+"</td><td>"+barHTML(r.total,info[0])+'</td><td><span class="badge badge'+info[0]+'">'+info[0]+"</span></td><td>"+info[1]+"</td><td>"+info[2]+"</td></tr>";});
+var avg=sum/data.length,overall=levelInfo(avg);
+var result=data.length<5?"Incomplete":avg>=70?"RESULT 1":avg>=50?"RESULT 2":"RESULT 3";
+var pos=ranking.findIndex(function(x){return x.name==name;})+1;
+var complete=ranking.filter(function(x){return x.count>=5;}).length;
+var position=data.length<5?"Incomplete":pos+" / "+ranking.length+(complete<ranking.length?" *":"");
+var best=data.reduce(function(a,b){return b.total>a.total?b:a;}),worst=data.reduce(function(a,b){return b.total<a.total?b:a;});
+var qrText="St Joseph Vocational S.S. Kigando | "+name+" | "+cls+" Term "+term+" "+year+" | Average "+avg.toFixed(1)+"% | "+result;
+var qr="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data="+encodeURIComponent(qrText);
+var attendance=extras.daysPresent?extras.daysPresent+" / "+(extras.totalDays||"-")+" days":"____ / "+(extras.totalDays||"____")+" days";
+return '<div class="oneReport"><div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt"><h2>ST. JOSEPH\'S VOCATIONAL S.S. KIGANDO</h2><p class="motto">"Curam Habe De Bono Nomine"</p><p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p></div></div>'
++'<p><span class="terminal">TERMINAL REPORT</span></p>'
++"<p><b>Name:</b> "+name+" <b>Adm No:</b> "+(extras.admNo||"________")+" <b>Gender:</b> "+(extras.gender||"____")+"</p>"
++"<p><b>Class:</b> "+cls+(extras.stream?" "+extras.stream:"")+" <b>Term:</b> "+term+" <b>Year:</b> "+year+"</p>"
++"<table><tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Achievement</th><th>Competency Remark</th></tr>"+rows+"</table>"
++'<div class="summary"><div class="box">Subjects<b>'+data.length+'</b></div><div class="box">Average<b>'+avg.toFixed(1)+"%</b>"+barHTML(Math.round(avg),overall[0])+'</div><div class="box">Overall Level<b><span class="badge badge'+overall[0]+'">'+overall[0]+"</span> "+overall[1]+'</b></div><div class="box">Position<b>'+position+'</b></div><div class="box">Result<b>'+result+"</b></div></div>"
++'<p><b>Grade Summary:</b> <span class="badge badgeA">A:'+counts.A+'</span> <span class="badge badgeB">B:'+counts.B+'</span> <span class="badge badgeC">C:'+counts.C+'</span> <span class="badge badgeD">D:'+counts.D+'</span> <span class="badge badgeE">E:'+counts.E+"</span></p>"
++'<p class="left"><b>Conduct:</b> '+(extras.conduct||"Good")+" <b>Attendance:</b> "+attendance+"</p>"
++'<p class="left"><b>Next term begins:</b> '+nextTerm+" <b>Next term fees:</b> "+fees+" <b>Outstanding balance:</b> "+balance+"</p>"
++'<p class="left"><b>Class Teacher Comment:</b> A '+(avg>=70?"commendable":"developing")+" performance from "+name.split(" ")[0]+". Particularly strong in "+best.subject+", should keep working on "+worst.subject+".</p>"
++'<p class="left">Class Teacher: '+(extras.classTeacher||"__________________")+" Signature: __________________</p>"
++'<p class="left"><b>Headteacher Comment:</b> '+(data.length<5?"Complete all subjects for final result.":avg>=70?"Good work. Keep working hard and keep the good name of the school.":avg>=50?"Promoted on trial. More effort needed next term.":"Not promoted. Repeat and improve.")+"</p>"
++'<p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>'
++'<p><img width="55" height="55" src="'+qr+'"></p>'
++'<p style="font-size:10px">Scan to verify. * Provisional position. A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p></div>';
+}
+async function fetchClass(cls,term,year){var res=await db.from("scores").select("*").eq("class_name",cls).eq("term",term).eq("year",year).order("created_at",{ascending:false});if(res.error){alert(res.error.message);return null;}return res.data;}
+async function fetchRegister(cls){var res=await db.from("learners").select("*").eq("class_name",cls).order("created_at",{ascending:false});if(res.error)return{};var map={};res.data.forEach(function(r){var k=r.learner_name.toUpperCase();if(!map[k])map[k]=r;});return map;}
+function extrasFromRegister(reg,fb){reg=reg||{};fb=fb||{};return{admNo:fb.admNo||reg.adm_no||"",gender:fb.gender||reg.gender||"",stream:fb.stream||reg.stream||"",conduct:fb.conduct||reg.conduct||"Good",daysPresent:fb.daysPresent||reg.days_present||"",totalDays:fb.totalDays||"",classTeacher:fb.classTeacher||""};}
+function latestFor(rows,name){var latest={};rows.filter(function(r){return r.learner_name.toUpperCase()==name;}).forEach(function(r){if(!latest[r.subject])latest[r.subject]=r;});return Object.values(latest).sort(function(a,b){return a.subject.localeCompare(b.subject);});}
+async function loadReport(){if(!await requireLogin())return;var typed=$("learner").value.trim().toUpperCase();var rows=await fetchClass($("rClass").value,$("rTerm").value,$("rYear").value);if(!rows)return;var matches=Array.from(new Set(rows.map(function(r){return r.learner_name.toUpperCase();}).filter(function(n){return n.indexOf(typed)>=0;})));if(!matches.length){alert("No scores found for "+typed);return;}if(matches.length>1&&matches.indexOf(typed)<0){alert("Many learners match. Choose full name:"+NL+matches.slice(0,10).join(NL));return;}var name=matches.indexOf(typed)>=0?typed:matches[0];$("learner").value=name;var register=await fetchRegister($("rClass").value);var fb={admNo:$("admNo").value.trim(),gender:$("gender").value,stream:$("stream").value.trim(),conduct:$("conduct").value,daysPresent:$("daysPresent").value,totalDays:$("totalDays").value,classTeacher:$("classTeacher").value.trim()};$("singleReport").innerHTML=reportHTML(name,latestFor(rows,name),$("rClass").value,$("rTerm").value,$("rYear").value,$("nextTerm").value,$("fees").value,$("balance").value,rankingFrom(rows),extrasFromRegister(register[name],fb));}
+async function loadAllReports(){if(!await requireAdmin())return;var rows=await fetchClass($("pClass").value,$("pTerm").value,$("pYear").value);if(!rows)return;var ranking=rankingFrom(rows);if(!ranking.length){alert("No scores found");return;}var names=ranking.map(function(x){return x.name;}).sort();var register=await fetchRegister($("pClass").value);$("allReports").innerHTML=names.map(function(name){var fb={stream:$("pStream").value.trim(),totalDays:$("pTotalDays").value,classTeacher:$("pClassTeacher").value.trim()};return reportHTML(name,latestFor(rows,name),$("pClass").value,$("pTerm").value,$("pYear").value,$("pNextTerm").value,$("pFees").value,"UGX 0",ranking,extrasFromRegister(register[name],fb));}).join("");$("pMsg").innerText="Loaded "+names.length+" reports";window.scrollTo(0,document.body.scrollHeight);}
+async function loadMarksheet(){if(!await requireLogin())return;var rows=await fetchClass($("mClass").value,$("mTerm").value,$("mYear").value);if(!rows)return;var ranking=rankingFrom(rows);if(!ranking.length){alert("No scores found");return;}$("mInfo").innerHTML="<b>Class Marksheet:</b> "+$("mClass").value+" <b>Term:</b> "+$("mTerm").value+" <b>Year:</b> "+$("mYear").value+" <b>Learners:</b> "+ranking.length;var html="",sum=0;ranking.forEach(function(x,i){sum+=x.avg;var result=x.count<5?"Incomplete":x.avg>=70?"RESULT 1":x.avg>=50?"RESULT 2":"RESULT 3";html+="<tr><td>"+(i+1)+'</td><td style="text-align:left">'+x.name+"</td><td>"+x.count+"</td><td>"+barHTML(x.avg.toFixed(1),levelInfo(x.avg)[0])+'</td><td><span class="badge badge'+levelInfo(x.avg)[0]+'">'+levelInfo(x.avg)[0]+"</span></td><td>"+result+"</td></tr>";});$("mRows").innerHTML=html;$("mSummary").innerHTML="<b>Class Average:</b> "+(sum/ranking.length).toFixed(1)+"% <b>Best:</b> "+ranking[0].name+" ("+ranking[0].avg.toFixed(1)+"%)";}
+async function loadChecker(){if(!await requireLogin())return;var cls=$("cClass").value;var rows=await fetchClass(cls,$("cTerm").value,$("cYear").value);if(!rows)return;var classSize=(classLists[cls]||[]).length;var entered=new Set(rows.map(function(r){return r.learner_name.toUpperCase();}));if(!classSize)classSize=entered.size;$("cInfo").innerHTML="<b>Missing Subjects Checker:</b> "+cls+" <b>Term:</b> "+$("cTerm").value+" <b>Year:</b> "+$("cYear").value+" <b>Class Size:</b> "+classSize;var html="",notStarted=[];allSubjects.forEach(function(subject){var sr=rows.filter(function(r){return r.subject==subject;});var learners=new Set(sr.map(function(r){return r.learner_name.toUpperCase();}));var teachers=Array.from(new Set(sr.map(function(r){return r.teacher_name;}).filter(Boolean))).join(", ");if(learners.size==0)notStarted.push(subject);html+="<tr><td>"+subject+"</td><td>"+learners.size+"</td><td>"+classSize+"</td><td><b>"+Math.max(classSize-learners.size,0)+"</b></td><td>"+(teachers||"Not entered")+"</td></tr>";});$("cRows").innerHTML=html;$("cSummary").innerHTML="<b>Subjects not started:</b> "+(notStarted.length?notStarted.join(", "):"None")+"<br><b>Learners with any score:</b> "+entered.size+" / "+classSize;var ranking=rankingFrom(rows).sort(function(a,b){return a.count-b.count||a.name.localeCompare(b.name);});$("cLearners").innerHTML=ranking.map(function(x){return "<tr><td>"+x.name+"</td><td>"+x.count+"</td><td>"+(x.count<5?"Incomplete":"OK")+"</td></tr>";}).join("")||'<tr><td colspan="3">No scores yet</td></tr>';}
+async function loadManage(){if(!await requireLogin())return;var typed=$("dLearner").value.trim().toUpperCase();if(!typed){alert("Type learner name");return;}var rows=await fetchClass($("dClass").value,$("dTerm").value,$("dYear").value);if(!rows)return;manageRows=rows.filter(function(r){return r.learner_name.toUpperCase().indexOf(typed)>=0&&(!$("dSubject").value||r.subject==$("dSubject").value);});$("dMsg").innerText="Found "+manageRows.length+" score rows";$("dRows").innerHTML=manageRows.map(function(r,i){return "<tr><td>"+r.learner_name+"</td><td>"+r.subject+"</td><td>"+r.ca+"</td><td>"+r.exam+"</td><td><b>"+r.total+'</b></td><td><button class="small" onclick="editScore('+i+')">Edit</button><button class="small blue" onclick="renameScore('+i+')">Rename</button><button class="small red" onclick="deleteScore('+i+')">Delete</button></td></tr>';}).join("")||'<tr><td colspan="6">No scores found</td></tr>';}
+async function deleteScore(i){if(!await requireAdmin())return;var r=manageRows[i];if(!confirm("Delete "+r.learner_name+" "+r.subject+" total "+r.total+"?"))return;var res=await db.from("scores").delete().eq("id",r.id);if(res.error){alert(res.error.message);return;}alert("Deleted");loadManage();}
+async function editScore(i){var r=manageRows[i];if(!await requireAssignment(r.subject,r.class_name))return;var caText=prompt("AOI /20 for "+r.learner_name+" "+r.subject,r.ca);if(caText===null)return;var exText=prompt("EOT /80 for "+r.learner_name+" "+r.subject,r.exam);if(exText===null)return;var ca=+caText,ex=+exText;if(isNaN(ca)||isNaN(ex)||ca<0||ca>20||ex<0||ex>80){alert("AOI 0-20, EOT 0-80");return;}var res=await db.from("scores").update({ca:ca,exam:ex,total:ca+ex}).eq("id",r.id);if(res.error){alert(res.error.message);return;}alert("Updated. New total "+(ca+ex));loadManage();}
+async function renameScore(i){if(!await requireAdmin())return;var r=manageRows[i];var newName=prompt("Correct learner name",r.learner_name.toUpperCase());if(newName===null)return;newName=newName.trim().toUpperCase();if(!newName)return;var res=await db.from("scores").update({learner_name:newName}).eq("id",r.id);if(res.error){alert(res.error.message);return;}$("dLearner").value=newName;alert("Renamed "+newName);loadManage();}
+async function loadSubjectSheet(){if(!await requireLogin())return;var rows=await fetchClass($("sClass").value,$("sTerm").value,$("sYear").value);if(!rows)return;var latest={};rows.filter(function(r){return r.subject==$("sSubject").value;}).forEach(function(r){var k=r.learner_name.toUpperCase();if(!latest[k])latest[k]=r;});var data=Object.values(latest).sort(function(a,b){return b.total-a.total;});if(!data.length){alert("No scores found");return;}var teachers=Array.from(new Set(data.map(function(r){return r.teacher_name;}).filter(Boolean))).join(", ");$("sInfo").innerHTML="<b>Subject Marksheet:</b> "+$("sSubject").value+" <b>Class:</b> "+$("sClass").value+" <b>Term:</b> "+$("sTerm").value+" <b>Year:</b> "+$("sYear").value+"<br><b>Teacher:</b> "+(teachers||"-")+" <b>Learners:</b> "+data.length;var sum=0,counts={A:0,B:0,C:0,D:0,E:0};$("sRows").innerHTML=data.map(function(r,i){sum+=r.total;var info=levelInfo(r.total);counts[info[0]]++;return "<tr><td>"+(i+1)+"</td><td>"+r.learner_name+"</td><td>"+r.ca+"</td><td>"+r.exam+"</td><td>"+barHTML(r.total,info[0])+'</td><td><span class="badge badge'+info[0]+'">'+info[0]+"</span> "+info[1]+"</td></tr>";}).join("");$("sSummary").innerHTML="<b>Subject Average:</b> "+(sum/data.length).toFixed(1)+"% <b>Best:</b> "+data[0].learner_name+" ("+data[0].total+"%) <b>Lowest:</b> "+data[data.length-1].learner_name+" ("+data[data.length-1].total+"%)<br><b>Grades:</b> A:"+counts.A+" B:"+counts.B+" C:"+counts.C+" D:"+counts.D+" E:"+counts.E;}
+function csvCell(v){return '"'+String(v==null?"":v).split('"').join('""')+'"';}
+async function downloadBackup(){if(!await requireAdmin())return;var q=db.from("scores").select("*").eq("term",$("bTerm").value).eq("year",$("bYear").value).order("class_name").order("learner_name").order("subject");if($("bClass").value)q=q.eq("class_name",$("bClass").value);var res=await q;if(res.error){alert(res.error.message);return;}if(!res.data.length){alert("No scores to backup");return;}var lines=[["Learner Name","Class","Subject","Term","Year","AOI","EOT","Total","Teacher","Saved Date"].join(",")];res.data.forEach(function(r){lines.push([r.learner_name,r.class_name,r.subject,r.term,r.year,r.ca,r.exam,r.total,r.teacher_name||"",r.created_at||""].map(csvCell).join(","));});var blob=new Blob([lines.join(NL)],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Kigando_Backup.csv";document.body.appendChild(a);a.click();a.remove();$("bMsg").innerText="Downloaded "+res.data.length+" rows";}
+async function saveLearner(){if(!await requireAdmin())return;var name=$("regName").value.trim().toUpperCase();if(!name){alert("Type learner name");return;}var data={learner_name:name,class_name:$("regClass").value,adm_no:$("regAdm").value.trim(),gender:$("regGender").value,stream:$("regStream").value.trim(),conduct:$("regConduct").value,days_present:$("regDays").value?+$("regDays").value:null};var ex=await db.from("learners").select("id").eq("class_name",data.class_name).ilike("learner_name",name);var res=(ex.data&&ex.data.length)?await db.from("learners").update(data).eq("id",ex.data[0].id):await db.from("learners").insert(data);if(res.error){alert(res.error.message);return;}$("regMsg").innerText="Saved to Register "+name;loadRegister();}
+async function loadRegister(){if(!await requireAdmin())return;var register=await fetchRegister($("regClass").value);var list=Object.values(register).sort(function(a,b){return a.learner_name.localeCompare(b.learner_name);});$("regRows").innerHTML=list.map(function(r){return "<tr><td>"+r.learner_name+"</td><td>"+(r.adm_no||"")+"</td><td>"+(r.gender||"")+"</td><td>"+(r.stream||"")+"</td><td>"+(r.conduct||"")+" / "+(r.days_present||"")+" days</td></tr>";}).join("")||'<tr><td colspan="5">No learners yet</td></tr>';$("regMsg").innerText="Register learners: "+list.length;}
+function loadBulkRegister(){var list=classLists[$("bulkClass").value]||[];$("bulkRows").innerHTML="";list.forEach(function(name,i){var d=document.createElement("div");d.className="row bulkRow";d.dataset.name=name;d.innerHTML='<div class="name">'+(i+1)+". "+name+'</div><input class="bulkAdm" placeholder="Adm No"><select class="bulkGender"><option value="">Gender</option><option>Male</option><option>Female</option></select><input class="bulkDays" type="number" placeholder="Days">';$("bulkRows").appendChild(d);});$("bulkMsg").innerText="Loaded "+list.length+" learners";}
+async function saveBulkRegister(){if(!await requireAdmin())return;var data=[];document.querySelectorAll(".bulkRow").forEach(function(r){var adm=r.querySelector(".bulkAdm").value.trim();var gender=r.querySelector(".bulkGender").value;var days=r.querySelector(".bulkDays").value;if(!adm&&!gender&&!days)return;data.push({learner_name:r.dataset.name,class_name:$("bulkClass").value,adm_no:adm,gender:gender,stream:$("bulkStream").value.trim(),conduct:$("bulkConduct").value,days_present:days?+days:null});});if(!data.length){alert("Fill at least one row");return;}var ex=await db.from("learners").select("id,learner_name").eq("class_name",$("bulkClass").value);var existing={};(ex.data||[]).forEach(function(r){existing[r.learner_name.trim().toUpperCase()]=r.id;});var toInsert=[],updated=0;for(var i=0;i<data.length;i++){var row=data[i];var id=existing[row.learner_name];if(id){var up=await db.from("learners").update(row).eq("id",id);if(up.error){alert(up.error.message);return;}updated++;}else toInsert.push(row);}if(toInsert.length){var res=await db.from("learners").insert(toInsert);if(res.error){alert(res.error.message);return;}}$("bulkMsg").innerText="Saved "+toInsert.length+" new, updated "+updated;$("regClass").value=$("bulkClass").value;loadRegister();}
+</script>
+</body>
+</html>
