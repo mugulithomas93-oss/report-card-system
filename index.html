@@ -7,17 +7,19 @@
 <style>
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:Arial;background:#eee;margin:0}
-.card{background:#fff;max-width:900px;margin:auto;padding:8px;border:2px solid #222}
+.card{background:#fff;max-width:900px;margin:auto;padding:8px;border:2px solid #6e1423}
 h2,h3,p{text-align:center;margin:5px}
-.motto{font-style:italic;font-weight:bold}
+h2{color:#6e1423}
+.motto{font-style:italic;font-weight:bold;color:#6e1423}
+.logo{width:110px;height:110px;object-fit:contain;display:block;margin:auto}
 table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed;word-wrap:break-word}
 th,td{border:1px solid #333;padding:4px 2px;text-align:center}
-th{background:#1450a0;color:#fff}
+th{background:#6e1423;color:#fff}
 td:first-child{text-align:left;font-weight:bold}
 td:last-child{text-align:left}
 input,select{padding:9px;width:100%;margin:4px 0 10px}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px}
-.blue{background:#1450a0}
+.blue{background:#6e1423}
 .red{background:#b00020}
 .tabs{display:flex;gap:6px}
 .tabs button{font-size:13px;padding:11px 2px}
@@ -34,7 +36,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <body>
 <div class="card">
 <div id="loginBox">
-<h3>ST. JOSEPH'S SECONDARY SCHOOL, KIGANDO</h3>
+<img class="logo" src="IMG-20261230-WA5746.jpg" alt="School badge">
+<h3>ST. JOSEPH'S VOCATIONAL SECONDARY SCHOOL, KIGANDO</h3>
 <p class="motto">Curam Habe De Bono Nomine</p>
 <p id="loginStatus">Teacher login required to enter scores</p>
 <label>Email</label><input id="email" type="email" placeholder="teacher email">
@@ -51,7 +54,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 
 <div id="entry">
 <h3>TEACHER SCORE ENTRY</h3>
-<p><b>St. Joseph's Secondary School, Kigando</b></p>
+<p><b>St. Joseph's Vocational Secondary School, Kigando</b></p>
 <label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas">
 <label>Class</label><select id="eClass" onchange="loadClassList()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
@@ -82,7 +85,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Outstanding Balance</label><input id="balance" value="UGX 0">
 <button onclick="loadReport()">Load Report</button>
 </div>
-<h2>ST. JOSEPH'S SECONDARY SCHOOL, KIGANDO</h2>
+<img class="logo" src="IMG-20261230-WA5746.jpg" alt="School badge">
+<h2>ST. JOSEPH'S VOCATIONAL SECONDARY SCHOOL, KIGANDO</h2>
 <p class="motto">Curam Habe De Bono Nomine</p>
 <p><b>LEARNER REPORT CARD</b></p>
 <p id="info"><b>Name:</b> -</p>
@@ -117,7 +121,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Year</label><input id="mYear" value="2026">
 <button onclick="loadMarksheet()">Load Marksheet</button>
 </div>
-<h2>ST. JOSEPH'S SECONDARY SCHOOL, KIGANDO</h2>
+<img class="logo" src="IMG-20261230-WA5746.jpg" alt="School badge">
+<h2>ST. JOSEPH'S VOCATIONAL SECONDARY SCHOOL, KIGANDO</h2>
 <p class="motto">Curam Habe De Bono Nomine</p>
 <p id="mInfo"><b>Class Marksheet</b></p>
 <table>
@@ -262,7 +267,7 @@ let ranking=rankingFrom(res.data);
 let pos=ranking.findIndex(x=>x.name==name)+1;
 let complete=ranking.filter(x=>x.count>=5).length;
 $('position').innerText=data.length<5?'Incomplete':pos+' / '+ranking.length+(complete<ranking.length?' *':'');
-let qrText="St Joseph's Kigando | "+name+" | "+$('rClass').value+" Term "+$('rTerm').value+" "+$('rYear').value+" | Average "+avg.toFixed(1)+"% | "+$('result').innerText;
+let qrText="St Joseph's Vocational Kigando | "+name+" | "+$('rClass').value+" Term "+$('rTerm').value+" "+$('rYear').value+" | Average "+avg.toFixed(1)+"% | "+$('result').innerText;
 $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(qrText);
 }
 </script>
