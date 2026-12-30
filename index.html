@@ -94,6 +94,11 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="rTerm" value="3">
 <label>Year</label><input id="rYear" value="2026">
+<label>Conduct</label>
+<select id="conduct"><option>Very Good</option><option selected>Good</option><option>Fair</option><option>Needs Improvement</option></select>
+<label>Days Present</label><input id="daysPresent" type="number" placeholder="e.g. 78">
+<label>Total School Days</label><input id="totalDays" type="number" value="85">
+<label>Class Teacher Name</label><input id="classTeacher" placeholder="Class teacher name">
 <label>Next Term Begins</label><input id="nextTerm" value="02 February 2027">
 <label>Next Term Fees</label><input id="fees" value="UGX 370,000">
 <label>Outstanding Balance</label><input id="balance" value="UGX 0">
@@ -136,6 +141,8 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Class</label><select id="pClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="pTerm" value="3">
 <label>Year</label><input id="pYear" value="2026">
+<label>Class Teacher Name</label><input id="pClassTeacher" placeholder="Class teacher name">
+<label>Total School Days</label><input id="pTotalDays" type="number" value="85">
 <label>Next Term Begins</label><input id="pNextTerm" value="02 February 2027">
 <label>Next Term Fees</label><input id="pFees" value="UGX 370,000">
 <button onclick="loadAllReports()">Load All Reports</button>
@@ -344,7 +351,8 @@ let vals=Object.values(x.subjects);
 return {name:x.name,count:vals.length,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
 }).sort((a,b)=>b.avg-a.avg);
 }
-function reportHTML(name,data,cls,term,year,nextTerm,fees,balance,ranking){
+function reportHTML(name,data,cls,term,year,nextTerm,fees,balance,ranking,extras){
+extras=extras||{};
 let rows='',sum=0,counts={A:0,B:0,C:0,D:0,E:0};
 data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
 rows+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td><b>'+info[0]+'</b></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
@@ -356,6 +364,7 @@ let position=data.length<5?'Incomplete':pos+' / '+ranking.length+(complete<ranki
 let best=data.reduce((a,b)=>b.total>a.total?b:a),worst=data.reduce((a,b)=>b.total<a.total?b:a);
 let qrText="St Joseph's Vocational S.S. Kigando | "+name+" | "+cls+" Term "+term+" "+year+" | Average "+avg.toFixed(1)+"% | "+result;
 let qr='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(qrText);
+let attendance=extras.daysPresent?extras.daysPresent+' / '+(extras.totalDays||'-')+' days':'____ / '+(extras.totalDays||'____')+' days';
 return '<div class="oneReport">'
 +'<div class="header"><img src="IMG-20261230-WA5746.jpg"><div class="txt">'
 +'<h2>ST. JOSEPH\'S VOCATIONAL S.S. KIGANDO</h2>'
@@ -373,9 +382,10 @@ return '<div class="oneReport">'
 +'<div class="box">Position<b>'+position+'</b></div>'
 +'<div class="box">Result<b>'+result+'</b></div></div>'
 +'<p><b>Grade Summary:</b> A:'+counts.A+' B:'+counts.B+' C:'+counts.C+' D:'+counts.D+' E:'+counts.E+'</p>'
++'<p class="left"><b>Conduct:</b> '+(extras.conduct||'Good')+' &nbsp; <b>Attendance:</b> '+attendance+'</p>'
 +'<p class="left"><b>Next term begins:</b> '+nextTerm+' &nbsp; <b>Next term fees:</b> '+fees+' &nbsp; <b>Outstanding balance:</b> '+balance+'</p>'
 +'<p class="left"><b>Class Teacher Comment:</b> A '+(avg>=70?'commendable':'developing')+' performance from '+name.split(' ')[0]+'. Particularly strong in '+best.subject+', should keep working on '+worst.subject+'.</p>'
-+'<p class="left">Class Teacher: __________________ Signature: __________________</p>'
++'<p class="left">Class Teacher: '+(extras.classTeacher||'__________________')+' &nbsp; Signature: __________________</p>'
 +'<p class="left"><b>Headteacher Comment:</b> '+(data.length<5?'Complete all subjects for final result.':avg>=70?'Good work. Keep working hard and keep the good name of the school.':avg>=50?'Promoted on trial. More effort needed next term.':'Not promoted. Repeat and improve.')+'</p>'
 +'<p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>'
 +'<p><img width="80" height="80" src="'+qr+'"></p>'
@@ -401,7 +411,8 @@ if(!matches.length){alert('No scores found for '+typed);return;}
 if(matches.length>1&&!matches.includes(typed)){alert('Many learners match. Choose full name:\n'+matches.slice(0,10).join('\n'));return;}
 let name=matches.includes(typed)?typed:matches[0];
 $('learner').value=name;
-$('singleReport').innerHTML=reportHTML(name,latestFor(rows,name),$('rClass').value,$('rTerm').value,$('rYear').value,$('nextTerm').value,$('fees').value,$('balance').value,rankingFrom(rows));
+let extras={conduct:$('conduct').value,daysPresent:$('daysPresent').value,totalDays:$('totalDays').value,classTeacher:$('classTeacher').value.trim()};
+$('singleReport').innerHTML=reportHTML(name,latestFor(rows,name),$('rClass').value,$('rTerm').value,$('rYear').value,$('nextTerm').value,$('fees').value,$('balance').value,rankingFrom(rows),extras);
 }
 async function loadAllReports(){
 let rows=await fetchClass($('pClass').value,$('pTerm').value,$('pYear').value);
@@ -409,7 +420,8 @@ if(!rows)return;
 let ranking=rankingFrom(rows);
 if(!ranking.length){alert('No scores found for this class');return;}
 let names=ranking.map(x=>x.name).sort();
-$('allReports').innerHTML=names.map(name=>reportHTML(name,latestFor(rows,name),$('pClass').value,$('pTerm').value,$('pYear').value,$('pNextTerm').value,$('pFees').value,'UGX 0',ranking)).join('');
+let extras={conduct:'Good',daysPresent:'',totalDays:$('pTotalDays').value,classTeacher:$('pClassTeacher').value.trim()};
+$('allReports').innerHTML=names.map(name=>reportHTML(name,latestFor(rows,name),$('pClass').value,$('pTerm').value,$('pYear').value,$('pNextTerm').value,$('pFees').value,'UGX 0',ranking,extras)).join('');
 $('pMsg').innerText='Loaded '+names.length+' reports ✅ Tap Print All below';
 window.scrollTo(0,document.body.scrollHeight);
 }
