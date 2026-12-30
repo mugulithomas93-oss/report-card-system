@@ -64,7 +64,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <h3>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h3>
 <p class="motto">"Curam Habe De Bono Nomine"</p>
 <p>P.O. BOX 45 KIBOGA<br>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
-<p id="loginStatus">Teacher login required to enter scores</p>
+<p id="loginStatus">Teacher login required</p>
 <label>Email</label><input id="email" type="email" placeholder="teacher email">
 <label>Password</label><input id="password" type="password" placeholder="password">
 <button onclick="login()">Login</button>
@@ -86,29 +86,32 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div id="entry">
 <h3>TEACHER SCORE ENTRY</h3>
 <p><b>St. Joseph's Vocational S.S. Kigando</b></p>
-<label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas">
+<p>Draft auto-saves on this phone as you type.</p>
+<label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas" oninput="saveDraft()">
 <label>Class</label><select id="eClass" onchange="loadClassList()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
-<select id="subject">
+<select id="subject" onchange="loadClassList()">
 <option>English Language</option><option>Mathematics</option><option>Biology</option>
 <option>Chemistry</option><option>Physics</option><option selected>Geography</option>
 <option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option>
 <option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option>
 <option>Art and Design</option><option>Physical Education</option><option>Music</option>
 </select>
-<label>Term</label><input id="eTerm" value="3">
-<label>Year</label><input id="eYear" value="2026">
+<label>Term</label><input id="eTerm" value="3" onchange="loadClassList()">
+<label>Year</label><input id="eYear" value="2026" onchange="loadClassList()">
+<p id="draftMsg"></p>
 <p><b>No. Learner Name &nbsp; AOI /20 &nbsp; EOT /80</b></p>
 <div id="learners"></div>
 <button class="blue" onclick="addBlankRow()">+ Add Learner</button>
 <button onclick="saveAll()">Save All Scores</button>
+<button class="red" onclick="clearDraft()">Clear Draft</button>
 <p id="msg"></p>
 </div>
 
 <div id="report" style="display:none">
 <div class="search">
 <h3>SEARCH LEARNER REPORT</h3>
-<p>Adm No, Gender, Stream, Conduct, Attendance auto-fill from Register if saved there.</p>
+<p>Login required. Adm No, Gender, Stream, Conduct, Attendance auto-fill from Register.</p>
 <label>Learner Name</label><input id="learner" list="names" placeholder="Start typing name...">
 <label>Admission No</label><input id="admNo" placeholder="Leave blank if in Register">
 <label>Gender</label>
@@ -272,7 +275,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 
 <div id="backup" style="display:none">
 <h3>BACKUP EXPORT - EXCEL CSV</h3>
-<p>Download scores file. Keep it in phone Downloads, send to Headteacher email / WhatsApp for safety.</p>
+<p>Login required. Download scores file for safety.</p>
 <label>Class</label>
 <select id="bClass">
 <option value="">All Classes</option>
@@ -282,12 +285,11 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Year</label><input id="bYear" value="2026">
 <button onclick="downloadBackup()">Download Backup CSV</button>
 <p id="bMsg"></p>
-<p class="left"><b>Advice:</b> Download backup after every subject entry day, and before printing reports. File opens in Excel / Google Sheets.</p>
 </div>
 
 <div id="register" style="display:none">
 <h3>LEARNER REGISTER - SINGLE</h3>
-<p>Login required to save. Details auto-fill on report cards.</p>
+<p>Login required. Details auto-fill on report cards.</p>
 <label>Learner Name</label><input id="regName" list="names" placeholder="KASUMBA MARTIN">
 <label>Class</label><select id="regClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Admission No</label><input id="regAdm" placeholder="2026/045">
@@ -326,7 +328,14 @@ let currentUser=null,manageRows=[];
 async function checkLogin(){
 let res=await db.auth.getSession();
 currentUser=res.data.session?res.data.session.user:null;
-$('loginStatus').innerText=currentUser?'Logged in as '+currentUser.email+' ✅':'Teacher login required to enter scores';
+$('loginStatus').innerText=currentUser?'Logged in as '+currentUser.email+' ✅':'Teacher login required';
+return !!currentUser;
+}
+async function requireLogin(){
+if(await checkLogin())return true;
+alert('Please login first. Learner marks are private.');
+window.scrollTo(0,0);
+return false;
 }
 async function login(){
 let res=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
@@ -347,15 +356,50 @@ function show(id){
 ['entry','report','marksheet','printall','checker','manage','subjectsheet','backup','register'].forEach(x=>$(x).style.display=x==id?'block':'none');
 loadNames();
 }
+function draftKey(){
+return 'kigandoDraft_'+$('eClass').value+'_'+$('subject').value+'_'+$('eTerm').value+'_'+$('eYear').value;
+}
+function saveDraft(){
+let scores={};
+document.querySelectorAll('#learners .row').forEach(r=>{
+if(!r.dataset.name)return;
+let ca=r.querySelector('.ca').value,ex=r.querySelector('.exam').value;
+if(ca!==''||ex!=='')scores[r.dataset.name]={ca:ca,exam:ex};
+});
+let draft={teacher:$('teacher').value,scores:scores};
+localStorage.setItem(draftKey(),JSON.stringify(draft));
+let count=Object.keys(scores).length;
+if(count)$('draftMsg').innerText='Draft auto-saved on phone: '+count+' learners ✅';
+}
+function loadDraft(){
+try{
+let draft=JSON.parse(localStorage.getItem(draftKey())||'null');
+if(!draft)return;
+if(draft.teacher)$('teacher').value=draft.teacher;
+let count=0;
+document.querySelectorAll('#learners .row').forEach(r=>{
+let s=draft.scores[r.dataset.name];
+if(s){r.querySelector('.ca').value=s.ca;r.querySelector('.exam').value=s.exam;count++;}
+});
+if(count)$('draftMsg').innerText='Draft restored: '+count+' learners ✅ Continue from where you stopped.';
+}catch(e){}
+}
+function clearDraft(){
+localStorage.removeItem(draftKey());
+$('draftMsg').innerText='Draft cleared.';
+loadClassList();
+}
 function loadClassList(){
 let list=classLists[$('eClass').value]||[];
 $('learners').innerHTML='';
+$('draftMsg').innerText='';
 list.forEach((name,i)=>{
 let d=document.createElement('div');d.className='row';
-d.innerHTML='<div class="name">'+(i+1)+'. '+name+'</div><input class="ca" type="number" placeholder="AOI"><input class="exam" type="number" placeholder="EOT">';
+d.innerHTML='<div class="name">'+(i+1)+'. '+name+'</div><input class="ca" type="number" placeholder="AOI" oninput="saveDraft()"><input class="exam" type="number" placeholder="EOT" oninput="saveDraft()">';
 d.dataset.name=name;$('learners').appendChild(d);
 });
 if(!list.length)addBlankRow();
+loadDraft();
 loadNames();
 }
 function addBlankRow(){
@@ -374,8 +418,7 @@ $('names').innerHTML=unique.map(n=>'<option value="'+n+'">').join('');
 }
 loadClassList();checkLogin();
 async function saveAll(){
-await checkLogin();
-if(!currentUser){alert('Please login first. Only teachers can save scores.');window.scrollTo(0,0);return;}
+if(!await requireLogin())return;
 let data=[],bad='';
 document.querySelectorAll('#learners .row').forEach(r=>{
 let nameInput=r.querySelector('.nameInput');
@@ -389,7 +432,10 @@ data.push({learner_name:n,class_name:$('eClass').value,subject:$('subject').valu
 if(bad){alert('Check scores for '+bad+'. AOI must be 0-20, EOT 0-80');return;}
 if(!data.length){alert('Enter at least one learner score');return;}
 let res=await db.from('scores').insert(data);
-$('msg').innerText=res.error?res.error.message:'Saved '+data.length+' scores ✅';
+if(res.error){$('msg').innerText=res.error.message+' Draft kept on phone.';return;}
+localStorage.removeItem(draftKey());
+$('draftMsg').innerText='';
+$('msg').innerText='Saved '+data.length+' scores ✅ Draft cleared.';
 }
 function levelInfo(t){
 if(t>=80)return['A','Exceptional','Applies knowledge and skills innovatively and creatively in real-life situations.'];
@@ -488,6 +534,7 @@ rows.filter(r=>r.learner_name.toUpperCase()==name).forEach(r=>{if(!latest[r.subj
 return Object.values(latest).sort((a,b)=>a.subject.localeCompare(b.subject));
 }
 async function loadReport(){
+if(!await requireLogin())return;
 let typed=$('learner').value.trim().toUpperCase();
 let rows=await fetchClass($('rClass').value,$('rTerm').value,$('rYear').value);
 if(!rows)return;
@@ -502,6 +549,7 @@ let extras=extrasFromRegister(register[name],fallback);
 $('singleReport').innerHTML=reportHTML(name,latestFor(rows,name),$('rClass').value,$('rTerm').value,$('rYear').value,$('nextTerm').value,$('fees').value,$('balance').value,rankingFrom(rows),extras);
 }
 async function loadAllReports(){
+if(!await requireLogin())return;
 let rows=await fetchClass($('pClass').value,$('pTerm').value,$('pYear').value);
 if(!rows)return;
 let ranking=rankingFrom(rows);
@@ -517,6 +565,7 @@ $('pMsg').innerText='Loaded '+names.length+' reports ✅ Tap Print All below';
 window.scrollTo(0,document.body.scrollHeight);
 }
 async function loadMarksheet(){
+if(!await requireLogin())return;
 let rows=await fetchClass($('mClass').value,$('mTerm').value,$('mYear').value);
 if(!rows)return;
 let ranking=rankingFrom(rows);
@@ -532,6 +581,7 @@ $('mRows').innerHTML=html;
 $('mSummary').innerHTML='<b>Class Average:</b> '+(classSum/ranking.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+ranking[0].name+' ('+ranking[0].avg.toFixed(1)+'%)';
 }
 async function loadChecker(){
+if(!await requireLogin())return;
 let cls=$('cClass').value;
 let rows=await fetchClass(cls,$('cTerm').value,$('cYear').value);
 if(!rows)return;
@@ -554,6 +604,7 @@ let ranking=rankingFrom(rows).sort((a,b)=>a.count-b.count||a.name.localeCompare(
 $('cLearners').innerHTML=ranking.map(x=>'<tr><td>'+x.name+'</td><td>'+x.count+'</td><td>'+(x.count<5?'Incomplete':'OK')+'</td></tr>').join('')||'<tr><td colspan="3">No scores yet</td></tr>';
 }
 async function loadManage(){
+if(!await requireLogin())return;
 let typed=$('dLearner').value.trim().toUpperCase();
 if(!typed){alert('Type learner name');return;}
 let rows=await fetchClass($('dClass').value,$('dTerm').value,$('dYear').value);
@@ -563,8 +614,7 @@ $('dMsg').innerText='Found '+manageRows.length+' score rows';
 $('dRows').innerHTML=manageRows.map((r,i)=>'<tr><td>'+r.learner_name+'</td><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><button class="small" onclick="editScore('+i+')">Edit</button><button class="small blue" onclick="renameScore('+i+')">Rename</button><button class="small red" onclick="deleteScore('+i+')">Delete</button></td></tr>').join('')||'<tr><td colspan="6">No scores found</td></tr>';
 }
 async function deleteScore(i){
-await checkLogin();
-if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+if(!await requireLogin())return;
 let r=manageRows[i];
 if(!confirm('Delete '+r.learner_name+' '+r.subject+' total '+r.total+'?'))return;
 let res=await db.from('scores').delete().eq('id',r.id);
@@ -573,8 +623,7 @@ alert('Deleted ✅');
 loadManage();
 }
 async function editScore(i){
-await checkLogin();
-if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+if(!await requireLogin())return;
 let r=manageRows[i];
 let caText=prompt('AOI /20 for '+r.learner_name+' '+r.subject,r.ca);
 if(caText===null)return;
@@ -588,8 +637,7 @@ alert('Updated ✅ New total '+(ca+ex));
 loadManage();
 }
 async function renameScore(i){
-await checkLogin();
-if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+if(!await requireLogin())return;
 let r=manageRows[i];
 let newName=prompt('Correct learner name for '+r.subject+' score',r.learner_name.toUpperCase());
 if(newName===null)return;
@@ -602,6 +650,7 @@ alert('Renamed ✅ '+newName);
 loadManage();
 }
 async function loadSubjectSheet(){
+if(!await requireLogin())return;
 let rows=await fetchClass($('sClass').value,$('sTerm').value,$('sYear').value);
 if(!rows)return;
 let latest={};
@@ -622,6 +671,7 @@ $('sSummary').innerHTML='<b>Subject Average:</b> '+(sum/data.length).toFixed(1)+
 }
 function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
 async function downloadBackup(){
+if(!await requireLogin())return;
 let query=db.from('scores').select('*').eq('term',$('bTerm').value).eq('year',$('bYear').value).order('class_name').order('learner_name').order('subject');
 if($('bClass').value)query=query.eq('class_name',$('bClass').value);
 let res=await query;
@@ -639,8 +689,7 @@ document.body.appendChild(a);a.click();a.remove();
 $('bMsg').innerText='Downloaded '+res.data.length+' score rows ✅ Check Downloads folder';
 }
 async function saveLearner(){
-await checkLogin();
-if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+if(!await requireLogin())return;
 let name=$('regName').value.trim().toUpperCase();
 if(!name){alert('Type learner name');return;}
 let data={
@@ -658,6 +707,7 @@ $('regMsg').innerText='Saved to Register ✅ '+name;
 loadRegister();
 }
 async function loadRegister(){
+if(!await requireLogin())return;
 let register=await fetchRegister($('regClass').value);
 let list=Object.values(register).sort((a,b)=>a.learner_name.localeCompare(b.learner_name));
 $('regRows').innerHTML=list.map(r=>'<tr><td>'+r.learner_name+'</td><td>'+(r.adm_no||'')+'</td><td>'+(r.gender||'')+'</td><td>'+(r.stream||'')+'</td><td>'+(r.conduct||'')+' / '+(r.days_present||'')+' days</td></tr>').join('')||'<tr><td colspan="5">No learners in register yet</td></tr>';
@@ -675,8 +725,7 @@ $('bulkRows').appendChild(d);
 $('bulkMsg').innerText='Loaded '+list.length+' learners. Fill Adm, Gender, Days, then Save All Register below.';
 }
 async function saveBulkRegister(){
-await checkLogin();
-if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+if(!await requireLogin())return;
 let data=[];
 document.querySelectorAll('.bulkRow').forEach(r=>{
 let adm=r.querySelector('.bulkAdm').value.trim();
