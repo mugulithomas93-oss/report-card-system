@@ -20,6 +20,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 .blue{background:#1450a0}
 .red{background:#b00020}
 .tabs{display:flex;gap:6px}
+.tabs button{font-size:13px;padding:11px 2px}
 .row{display:flex;gap:5px;align-items:center;border-bottom:1px solid #ddd;padding:2px 0}
 .row .name{flex:2;font-size:12px;font-weight:bold}
 .row input{flex:1;margin:3px 0;padding:8px 4px}
@@ -44,6 +45,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div class="tabs">
 <button class="blue" onclick="show('entry')">Teacher Entry</button>
 <button onclick="show('report')">Learner Report</button>
+<button class="blue" onclick="show('marksheet')">Marksheet</button>
 </div>
 <datalist id="names"></datalist>
 
@@ -106,6 +108,26 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p style="font-size:11px">Scan to verify this report. * Provisional position, subjects still being entered. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
+
+<div id="marksheet" style="display:none">
+<div class="search">
+<h3>CLASS MARKSHEET</h3>
+<label>Class</label><select id="mClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Term</label><input id="mTerm" value="3">
+<label>Year</label><input id="mYear" value="2026">
+<button onclick="loadMarksheet()">Load Marksheet</button>
+</div>
+<h2>ST. JOSEPH'S SECONDARY SCHOOL, KIGANDO</h2>
+<p class="motto">Curam Habe De Bono Nomine</p>
+<p id="mInfo"><b>Class Marksheet</b></p>
+<table>
+<colgroup><col style="width:10%"><col style="width:38%"><col style="width:14%"><col style="width:14%"><col style="width:12%"><col style="width:12%"></colgroup>
+<tr><th>Rank</th><th>Learner Name</th><th>Subjects</th><th>Average %</th><th>Level</th><th>Result</th></tr>
+<tbody id="mRows"><tr><td colspan="6">Load marksheet above</td></tr></tbody>
+</table>
+<p id="mSummary"></p>
+<button class="blue" onclick="window.print()">Print / Save PDF</button>
+</div>
 </div>
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
@@ -125,7 +147,10 @@ async function logout(){await db.auth.signOut();await checkLogin();alert('Logged
 const classLists={
 "S.2":["AKANKWASA IRENE","ALINAITWE ROBINSON","AINEMBABAZI ROSEMARY","BIIRA MEDRINE","BUKENYA VICENT","BYARUHANGA AMON","BYARUHANGA EVANS","IRANKUNDA FAITH","KABUGO SULAIT","KAGULIRE JONATHAN","KASUMBA MARTIN","KATEREGA TIMOTHY","KAAYA NICHOLAS","KIRABO ANGELLA","KISEKKA DENIS","KIMULI RAJAB","KINTU RABISON","LUGAYIZI KEVIN","LUNKUSE MARIAM","MBABAZI ANNET","MAGUMBA ERIC","MAKANGA THOMAS","MANIRAGABA PIUS","MIRIMU ALEX","MIREMbe PASKLEN".toUpperCase(),"MBABAZI CHRISTINE","MUBIRU SIMON PETER","MUGWANYA MARVIN","MULO PAUL TRAVOR","MUTEBI HABIBU","MUTONI PROSPER","NABUGUZI CHRISTINE","NABUUFU SCOVIA","NAGAWA FLORENCE","NAJJUUKO BEATRICE","NAKALEMA CHRISTINE","NAKALEMA JANE","NAKALEMBE FLAVIA","NAKANJAKO SHIRAT","NAKATEREGGA DOREEN","NAKASUMBA OLIVER","NAKATO FAHIMAH","NAKIBUULE CATHERINE","NALUBEGA ESTHER","NALUBEGA EVA","NALUBEGA PROSCOVIA","NALUBAALE FATUMAH","NALWEYISO CAROL","NAMAGANDA BETTY","NAMATOVU JACKLINE","NAMUGAMBE HELLEN","NAMUGENYI KELVIN","NAMUGOOMA FARIDAH","NAMBALIRWA HARRIET","NANDERE SAMUEL","NANFUKA JACKIE EVELYN","NANTEZA SHARIFAH","NANYANZI ANGEL","NANZIRI PAULINE","NASHEMEZA JANET","NZAYISENGA VENOCITY","NIMUSIIMA PRAISE","NSUBUGA VINCENT","NSUNGWA PEACE","OWOMUGISHA JORDAN","SENTAMU DAN","SSEBBANDEKE RYAN","SSALI JEREMIAH","SSEBUNYA TENDO","SSEKITO FAUZAN","SSEMUGA JUDE","SSEBUGUZI CALVIN","TUKAMUSHABA ANDREW","TUMUSIIME GODFREY","TUMWESIGE BRIAN","TUYIMBAZE JANE","UWINJENEYE JEMIMAH","WASWA ENOCK","NABWAMI SHERITAH","YIKPARWOTH MARY IMMACULATE","NAKIGOZI NABIIRAH","LUKWAGO NAJIBU","BYAMUGISHA WILLIAM","NABBUMBA JACKLINE","BAKURUMPAGI JOSEPH","SSENYONJO DENIS"]
 };
-function show(id){$('entry').style.display=id=='entry'?'block':'none';$('report').style.display=id=='report'?'block':'none';loadNames();}
+function show(id){
+['entry','report','marksheet'].forEach(x=>$(x).style.display=x==id?'block':'none');
+loadNames();
+}
 function loadClassList(){
 let list=classLists[$('eClass').value]||[];
 $('learners').innerHTML='';
@@ -143,7 +168,7 @@ d.innerHTML='<input class="nameInput" list="names" placeholder="Learner name" st
 $('learners').appendChild(d);
 }
 async function loadNames(){
-let cls=$('report').style.display=='none'?$('eClass').value:$('rClass').value;
+let cls=$('report').style.display!='none'?$('rClass').value:$('eClass').value;
 let list=classLists[cls]||[];
 let res=await db.from('scores').select('learner_name').eq('class_name',cls);
 let dbNames=res.error?[]:res.data.map(r=>r.learner_name.toUpperCase());
@@ -176,6 +201,34 @@ if(t>=60)return['C','Satisfactory','Applies knowledge and skills with some suppo
 if(t>=50)return['D','Basic','Applies basic knowledge and skills with support.'];
 return['E','Elementary','Needs support to apply basic knowledge and skills.'];
 }
+function rankingFrom(rows){
+let byLearner={};
+rows.forEach(r=>{
+let key=r.learner_name.toUpperCase();
+if(!byLearner[key])byLearner[key]={name:key,subjects:{}};
+if(!byLearner[key].subjects[r.subject])byLearner[key].subjects[r.subject]=r.total;
+});
+return Object.values(byLearner).map(x=>{
+let vals=Object.values(x.subjects);
+return {name:x.name,count:vals.length,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
+}).sort((a,b)=>b.avg-a.avg);
+}
+async function loadMarksheet(){
+let res=await db.from('scores').select('*').eq('class_name',$('mClass').value).eq('term',$('mTerm').value).eq('year',$('mYear').value).order('created_at',{ascending:false});
+if(res.error){alert(res.error.message);return;}
+let ranking=rankingFrom(res.data);
+if(!ranking.length){alert('No scores found');return;}
+$('mInfo').innerHTML='<b>Class Marksheet:</b> '+$('mClass').value+' &nbsp; <b>Term:</b> '+$('mTerm').value+' &nbsp; <b>Year:</b> '+$('mYear').value+' &nbsp; <b>Learners:</b> '+ranking.length;
+let html='',classSum=0;
+ranking.forEach((x,i)=>{
+classSum+=x.avg;
+let lvl=levelInfo(x.avg)[0];
+let result=x.count<5?'Incomplete':x.avg>=70?'RESULT 1':x.avg>=50?'RESULT 2':'RESULT 3';
+html+='<tr><td>'+(i+1)+'</td><td style="text-align:left">'+x.name+'</td><td>'+x.count+'</td><td>'+x.avg.toFixed(1)+'</td><td><b>'+lvl+'</b></td><td>'+result+'</td></tr>';
+});
+$('mRows').innerHTML=html;
+$('mSummary').innerHTML='<b>Class Average:</b> '+(classSum/ranking.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+ranking[0].name+' ('+ranking[0].avg.toFixed(1)+'%)';
+}
 async function loadReport(){
 let typed=$('learner').value.trim().toUpperCase();
 let res=await db.from('scores').select('*').eq('class_name',$('rClass').value).eq('term',$('rTerm').value).eq('year',$('rYear').value).order('created_at',{ascending:false});
@@ -205,16 +258,7 @@ $('termInfo').innerHTML='<b>Next term begins:</b> '+($('nextTerm').value||'-')+'
 let best=data.reduce((a,b)=>b.total>a.total?b:a),worst=data.reduce((a,b)=>b.total<a.total?b:a);
 $('ctRemark').innerHTML='<b>Class Teacher Comment:</b> A '+(avg>=70?'commendable':'developing')+' performance from '+name.split(' ')[0]+'. Particularly strong in '+best.subject+', should keep working on '+worst.subject+'.';
 $('htRemark').innerHTML='<b>Headteacher Comment:</b> '+(data.length<5?'Complete all subjects for final result.':avg>=70?'Good work. Keep working hard and keep the good name of the school.':avg>=50?'Promoted on trial. More effort needed next term.':'Not promoted. Repeat and improve.');
-let byLearner={};
-res.data.forEach(r=>{
-let key=r.learner_name.toUpperCase();
-if(!byLearner[key])byLearner[key]={name:key,subjects:{}};
-if(!byLearner[key].subjects[r.subject])byLearner[key].subjects[r.subject]=r.total;
-});
-let ranking=Object.values(byLearner).map(x=>{
-let vals=Object.values(x.subjects);
-return {name:x.name,count:vals.length,avg:vals.reduce((a,b)=>a+b,0)/vals.length};
-}).sort((a,b)=>b.avg-a.avg);
+let ranking=rankingFrom(res.data);
 let pos=ranking.findIndex(x=>x.name==name)+1;
 let complete=ranking.filter(x=>x.count>=5).length;
 $('position').innerText=data.length<5?'Incomplete':pos+' / '+ranking.length+(complete<ranking.length?' *':'');
