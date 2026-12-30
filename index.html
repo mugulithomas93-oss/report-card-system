@@ -23,6 +23,13 @@ th{background:linear-gradient(#8b1e35,#5c0f1f);color:#fff;letter-spacing:.5px}
 tr:nth-child(even) td{background:#fdf2f4}
 td:first-child{text-align:left;font-weight:bold;color:#6e1423}
 td:last-child{text-align:left}
+.badge{display:inline-block;min-width:24px;padding:3px 7px;border-radius:12px;color:#fff;font-weight:bold;font-family:Arial}
+.badgeA{background:#1e8e3e}
+.badgeB{background:#1565c0}
+.badgeC{background:#ef6c00}
+.badgeD{background:#6a1b9a}
+.badgeE{background:#c62828}
+.totalScore{font-weight:bold;color:#6e1423;font-size:12px}
 input,select{padding:9px;width:100%;margin:4px 0 10px;font-family:Arial}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px;font-family:Arial}
 .blue{background:#6e1423}
@@ -358,7 +365,7 @@ function reportHTML(name,data,cls,term,year,nextTerm,fees,balance,ranking,extras
 extras=extras||{};
 let rows='',sum=0,counts={A:0,B:0,C:0,D:0,E:0};
 data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
-rows+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+r.total+'</td><td><b>'+info[0]+'</b></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
+rows+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><span class="totalScore">'+r.total+'</span></td><td><span class="badge badge'+info[0]+'">'+info[0]+'</span></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
 let avg=sum/data.length,overall=levelInfo(avg);
 let result=data.length<5?'Incomplete':avg>=70?'RESULT 1':avg>=50?'RESULT 2':'RESULT 3';
 let pos=ranking.findIndex(x=>x.name==name)+1;
@@ -381,10 +388,10 @@ return '<div class="oneReport">'
 +'<div class="summary">'
 +'<div class="box">Subjects<b>'+data.length+'</b></div>'
 +'<div class="box">Average<b>'+avg.toFixed(1)+'%</b></div>'
-+'<div class="box">Overall Level<b>'+overall[0]+' - '+overall[1]+'</b></div>'
++'<div class="box">Overall Level<b><span class="badge badge'+overall[0]+'">'+overall[0]+'</span> '+overall[1]+'</b></div>'
 +'<div class="box">Position<b>'+position+'</b></div>'
 +'<div class="box">Result<b>'+result+'</b></div></div>'
-+'<p><b>Grade Summary:</b> A:'+counts.A+' B:'+counts.B+' C:'+counts.C+' D:'+counts.D+' E:'+counts.E+'</p>'
++'<p><b>Grade Summary:</b> <span class="badge badgeA">A:'+counts.A+'</span> <span class="badge badgeB">B:'+counts.B+'</span> <span class="badge badgeC">C:'+counts.C+'</span> <span class="badge badgeD">D:'+counts.D+'</span> <span class="badge badgeE">E:'+counts.E+'</span></p>'
 +'<p class="left"><b>Conduct:</b> '+(extras.conduct||'Good')+' &nbsp; <b>Attendance:</b> '+attendance+'</p>'
 +'<p class="left"><b>Next term begins:</b> '+nextTerm+' &nbsp; <b>Next term fees:</b> '+fees+' &nbsp; <b>Outstanding balance:</b> '+balance+'</p>'
 +'<p class="left"><b>Class Teacher Comment:</b> A '+(avg>=70?'commendable':'developing')+' performance from '+name.split(' ')[0]+'. Particularly strong in '+best.subject+', should keep working on '+worst.subject+'.</p>'
@@ -438,7 +445,7 @@ let html='',classSum=0;
 ranking.forEach((x,i)=>{
 classSum+=x.avg;
 let result=x.count<5?'Incomplete':x.avg>=70?'RESULT 1':x.avg>=50?'RESULT 2':'RESULT 3';
-html+='<tr><td>'+(i+1)+'</td><td style="text-align:left">'+x.name+'</td><td>'+x.count+'</td><td>'+x.avg.toFixed(1)+'</td><td><b>'+levelInfo(x.avg)[0]+'</b></td><td>'+result+'</td></tr>';
+html+='<tr><td>'+(i+1)+'</td><td style="text-align:left">'+x.name+'</td><td>'+x.count+'</td><td>'+x.avg.toFixed(1)+'</td><td><span class="badge badge'+levelInfo(x.avg)[0]+'">'+levelInfo(x.avg)[0]+'</span></td><td>'+result+'</td></tr>';
 });
 $('mRows').innerHTML=html;
 $('mSummary').innerHTML='<b>Class Average:</b> '+(classSum/ranking.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+ranking[0].name+' ('+ranking[0].avg.toFixed(1)+'%)';
@@ -528,7 +535,7 @@ $('sInfo').innerHTML='<b>Subject Marksheet:</b> '+$('sSubject').value+' &nbsp; <
 let sum=0,counts={A:0,B:0,C:0,D:0,E:0};
 $('sRows').innerHTML=data.map((r,i)=>{
 sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
-return '<tr><td>'+(i+1)+'</td><td>'+r.learner_name+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><b>'+info[0]+'</b> '+info[1]+'</td></tr>';
+return '<tr><td>'+(i+1)+'</td><td>'+r.learner_name+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><span class="totalScore">'+r.total+'</span></td><td><span class="badge badge'+info[0]+'">'+info[0]+'</span> '+info[1]+'</td></tr>';
 }).join('');
 $('sSummary').innerHTML='<b>Subject Average:</b> '+(sum/data.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+data[0].learner_name+' ('+data[0].total+'%) &nbsp; <b>Lowest:</b> '+data[data.length-1].learner_name+' ('+data[data.length-1].total+'%)<br><b>Grade Summary:</b> A:'+counts.A+' B:'+counts.B+' C:'+counts.C+' D:'+counts.D+' E:'+counts.E+'<br><br>Subject Teacher: __________________ Signature: __________________';
 }
