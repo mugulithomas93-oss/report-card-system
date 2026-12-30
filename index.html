@@ -101,6 +101,10 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div class="search">
 <h3>SEARCH LEARNER REPORT</h3>
 <label>Learner Name</label><input id="learner" list="names" placeholder="Start typing name...">
+<label>Admission No</label><input id="admNo" placeholder="e.g. 2026/045">
+<label>Gender</label>
+<select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select>
+<label>Stream</label><input id="stream" placeholder="e.g. East / West / A">
 <label>Class</label><select id="rClass" onchange="loadNames()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Term</label><input id="rTerm" value="3">
 <label>Year</label><input id="rYear" value="2026">
@@ -149,6 +153,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div class="search">
 <h3>PRINT ALL CLASS REPORTS</h3>
 <label>Class</label><select id="pClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Stream</label><input id="pStream" placeholder="e.g. East / West / A">
 <label>Term</label><input id="pTerm" value="3">
 <label>Year</label><input id="pYear" value="2026">
 <label>Class Teacher Name</label><input id="pClassTeacher" placeholder="Class teacher name">
@@ -382,7 +387,8 @@ return '<div class="oneReport">'
 +'<p><b>P.O. BOX 45 KIBOGA</b></p><p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>'
 +'</div></div>'
 +'<p><span class="terminal">TERMINAL REPORT</span></p>'
-+'<p><b>Name:</b> '+name+' &nbsp; <b>Class:</b> '+cls+' &nbsp; <b>Term:</b> '+term+' &nbsp; <b>Year:</b> '+year+'</p>'
++'<p><b>Name:</b> '+name+' &nbsp; <b>Adm No:</b> '+(extras.admNo||'________')+' &nbsp; <b>Gender:</b> '+(extras.gender||'____')+'</p>'
++'<p><b>Class:</b> '+cls+(extras.stream?' '+extras.stream:'')+' &nbsp; <b>Term:</b> '+term+' &nbsp; <b>Year:</b> '+year+'</p>'
 +'<table><colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:26%"></colgroup>'
 +'<tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Achievement</th><th>Competency Remark</th></tr>'+rows+'</table>'
 +'<div class="summary">'
@@ -421,7 +427,7 @@ if(!matches.length){alert('No scores found for '+typed);return;}
 if(matches.length>1&&!matches.includes(typed)){alert('Many learners match. Choose full name:\n'+matches.slice(0,10).join('\n'));return;}
 let name=matches.includes(typed)?typed:matches[0];
 $('learner').value=name;
-let extras={conduct:$('conduct').value,daysPresent:$('daysPresent').value,totalDays:$('totalDays').value,classTeacher:$('classTeacher').value.trim()};
+let extras={admNo:$('admNo').value.trim(),gender:$('gender').value,stream:$('stream').value.trim(),conduct:$('conduct').value,daysPresent:$('daysPresent').value,totalDays:$('totalDays').value,classTeacher:$('classTeacher').value.trim()};
 $('singleReport').innerHTML=reportHTML(name,latestFor(rows,name),$('rClass').value,$('rTerm').value,$('rYear').value,$('nextTerm').value,$('fees').value,$('balance').value,rankingFrom(rows),extras);
 }
 async function loadAllReports(){
@@ -430,7 +436,7 @@ if(!rows)return;
 let ranking=rankingFrom(rows);
 if(!ranking.length){alert('No scores found for this class');return;}
 let names=ranking.map(x=>x.name).sort();
-let extras={conduct:'Good',daysPresent:'',totalDays:$('pTotalDays').value,classTeacher:$('pClassTeacher').value.trim()};
+let extras={admNo:'',gender:'',stream:$('pStream').value.trim(),conduct:'Good',daysPresent:'',totalDays:$('pTotalDays').value,classTeacher:$('pClassTeacher').value.trim()};
 $('allReports').innerHTML=names.map(name=>reportHTML(name,latestFor(rows,name),$('pClass').value,$('pTerm').value,$('pYear').value,$('pNextTerm').value,$('pFees').value,'UGX 0',ranking,extras)).join('');
 $('pMsg').innerText='Loaded '+names.length+' reports ✅ Tap Print All below';
 window.scrollTo(0,document.body.scrollHeight);
