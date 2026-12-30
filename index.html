@@ -9,9 +9,14 @@
 body{font-family:Arial;background:#eee;margin:0}
 .card{background:#fff;max-width:900px;margin:auto;padding:8px;border:2px solid #6e1423}
 h2,h3,p{text-align:center;margin:5px}
-h2{color:#6e1423}
+h2{color:#6e1423;font-size:19px}
 .motto{font-style:italic;font-weight:bold;color:#6e1423}
 .logo{width:110px;height:110px;object-fit:contain;display:block;margin:auto}
+.header{display:flex;align-items:center;gap:8px;border-bottom:3px double #6e1423;padding-bottom:6px}
+.header img{width:95px;height:95px;object-fit:contain}
+.header .txt{flex:1}
+.header p{margin:2px;font-size:12px}
+.terminal{border:2px solid #000;display:inline-block;padding:4px 18px;font-weight:bold;margin:6px auto}
 table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed;word-wrap:break-word}
 th,td{border:1px solid #333;padding:4px 2px;text-align:center}
 th{background:#6e1423;color:#fff}
@@ -37,8 +42,9 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div class="card">
 <div id="loginBox">
 <img class="logo" src="IMG-20261230-WA5746.jpg" alt="School badge">
-<h3>ST. JOSEPH'S VOCATIONAL SECONDARY SCHOOL, KIGANDO</h3>
-<p class="motto">Curam Habe De Bono Nomine</p>
+<h3>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h3>
+<p class="motto">"Curam Habe De Bono Nomine"</p>
+<p>P.O. BOX 45 KIBOGA<br>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
 <p id="loginStatus">Teacher login required to enter scores</p>
 <label>Email</label><input id="email" type="email" placeholder="teacher email">
 <label>Password</label><input id="password" type="password" placeholder="password">
@@ -54,7 +60,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 
 <div id="entry">
 <h3>TEACHER SCORE ENTRY</h3>
-<p><b>St. Joseph's Vocational Secondary School, Kigando</b></p>
+<p><b>St. Joseph's Vocational S.S. Kigando</b></p>
 <label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas">
 <label>Class</label><select id="eClass" onchange="loadClassList()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
@@ -85,10 +91,16 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Outstanding Balance</label><input id="balance" value="UGX 0">
 <button onclick="loadReport()">Load Report</button>
 </div>
-<img class="logo" src="IMG-20261230-WA5746.jpg" alt="School badge">
-<h2>ST. JOSEPH'S VOCATIONAL SECONDARY SCHOOL, KIGANDO</h2>
-<p class="motto">Curam Habe De Bono Nomine</p>
-<p><b>LEARNER REPORT CARD</b></p>
+<div class="header">
+<img src="IMG-20261230-WA5746.jpg" alt="School badge">
+<div class="txt">
+<h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2>
+<p class="motto">"Curam Habe De Bono Nomine"</p>
+<p><b>P.O. BOX 45 KIBOGA</b></p>
+<p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
+</div>
+</div>
+<p><span class="terminal">TERMINAL REPORT</span></p>
 <p id="info"><b>Name:</b> -</p>
 <table>
 <colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:26%"></colgroup>
@@ -108,7 +120,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p class="left">Class Teacher: __________________ Signature: __________________</p>
 <p class="left" id="htRemark"><b>Headteacher Comment:</b> ________________________________</p>
 <p class="left">Headteacher: __________________ Signature and Stamp: __________________</p>
-<p><img id="qr" width="90" height="90" alt=""></p>
+<p><img id="qr" width="80" height="80" alt=""></p>
 <p style="font-size:11px">Scan to verify this report. * Provisional position, subjects still being entered. Key: A=Exceptional, B=Outstanding, C=Satisfactory, D=Basic, E=Elementary. AOI 20% + EOT 80%.</p>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
@@ -121,9 +133,15 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <label>Year</label><input id="mYear" value="2026">
 <button onclick="loadMarksheet()">Load Marksheet</button>
 </div>
-<img class="logo" src="IMG-20261230-WA5746.jpg" alt="School badge">
-<h2>ST. JOSEPH'S VOCATIONAL SECONDARY SCHOOL, KIGANDO</h2>
-<p class="motto">Curam Habe De Bono Nomine</p>
+<div class="header">
+<img src="IMG-20261230-WA5746.jpg" alt="School badge">
+<div class="txt">
+<h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2>
+<p class="motto">"Curam Habe De Bono Nomine"</p>
+<p><b>P.O. BOX 45 KIBOGA</b></p>
+<p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
+</div>
+</div>
 <p id="mInfo"><b>Class Marksheet</b></p>
 <table>
 <colgroup><col style="width:10%"><col style="width:38%"><col style="width:14%"><col style="width:14%"><col style="width:12%"><col style="width:12%"></colgroup>
@@ -267,7 +285,7 @@ let ranking=rankingFrom(res.data);
 let pos=ranking.findIndex(x=>x.name==name)+1;
 let complete=ranking.filter(x=>x.count>=5).length;
 $('position').innerText=data.length<5?'Incomplete':pos+' / '+ranking.length+(complete<ranking.length?' *':'');
-let qrText="St Joseph's Vocational Kigando | "+name+" | "+$('rClass').value+" Term "+$('rTerm').value+" "+$('rYear').value+" | Average "+avg.toFixed(1)+"% | "+$('result').innerText;
+let qrText="St Joseph's Vocational S.S. Kigando | "+name+" | "+$('rClass').value+" Term "+$('rTerm').value+" "+$('rYear').value+" | Average "+avg.toFixed(1)+"% | "+$('result').innerText;
 $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(qrText);
 }
 </script>
