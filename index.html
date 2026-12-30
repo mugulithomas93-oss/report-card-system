@@ -60,6 +60,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <button onclick="show('printall')">Print All</button>
 <button class="blue" onclick="show('checker')">Checker</button>
 <button onclick="show('manage')">Manage</button>
+<button class="blue" onclick="show('subjectsheet')">Subject</button>
 </div>
 <datalist id="names"></datalist>
 
@@ -200,6 +201,41 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <tbody id="dRows"><tr><td colspan="6">Search above</td></tr></tbody>
 </table>
 </div>
+
+<div id="subjectsheet" style="display:none">
+<div class="search">
+<h3>SUBJECT MARKSHEET</h3>
+<label>Class</label><select id="sClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Subject</label>
+<select id="sSubject">
+<option>English Language</option><option>Mathematics</option><option>Biology</option>
+<option>Chemistry</option><option>Physics</option><option selected>Geography</option>
+<option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option>
+<option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option>
+<option>Art and Design</option><option>Physical Education</option><option>Music</option>
+</select>
+<label>Term</label><input id="sTerm" value="3">
+<label>Year</label><input id="sYear" value="2026">
+<button onclick="loadSubjectSheet()">Load Subject Marksheet</button>
+</div>
+<div class="header">
+<img src="IMG-20261230-WA5746.jpg" alt="School badge">
+<div class="txt">
+<h2>ST. JOSEPH'S VOCATIONAL S.S. KIGANDO</h2>
+<p class="motto">"Curam Habe De Bono Nomine"</p>
+<p><b>P.O. BOX 45 KIBOGA</b></p>
+<p>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
+</div>
+</div>
+<p id="sInfo"><b>Subject Marksheet</b></p>
+<table>
+<colgroup><col style="width:10%"><col style="width:40%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:14%"></colgroup>
+<tr><th>Rank</th><th>Learner Name</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th></tr>
+<tbody id="sRows"><tr><td colspan="6">Load above</td></tr></tbody>
+</table>
+<p id="sSummary" class="left"></p>
+<button class="blue" onclick="window.print()">Print / Save PDF</button>
+</div>
 </div>
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
@@ -226,7 +262,7 @@ const classLists={
 "S.6":[]
 };
 function show(id){
-['entry','report','marksheet','printall','checker','manage'].forEach(x=>$(x).style.display=x==id?'block':'none');
+['entry','report','marksheet','printall','checker','manage','subjectsheet'].forEach(x=>$(x).style.display=x==id?'block':'none');
 loadNames();
 }
 function loadClassList(){
@@ -431,6 +467,25 @@ let res=await db.from('scores').update({ca:ca,exam:ex,total:ca+ex}).eq('id',r.id
 if(res.error){alert(res.error.message);return;}
 alert('Updated ✅ New total '+(ca+ex));
 loadManage();
+}
+async function loadSubjectSheet(){
+let rows=await fetchClass($('sClass').value,$('sTerm').value,$('sYear').value);
+if(!rows)return;
+let latest={};
+rows.filter(r=>r.subject==$('sSubject').value).forEach(r=>{
+let key=r.learner_name.toUpperCase();
+if(!latest[key])latest[key]=r;
+});
+let data=Object.values(latest).sort((a,b)=>b.total-a.total);
+if(!data.length){alert('No scores found for this subject');return;}
+let teachers=[...new Set(data.map(r=>r.teacher_name).filter(Boolean))].join(', ');
+$('sInfo').innerHTML='<b>Subject Marksheet:</b> '+$('sSubject').value+' &nbsp; <b>Class:</b> '+$('sClass').value+' &nbsp; <b>Term:</b> '+$('sTerm').value+' &nbsp; <b>Year:</b> '+$('sYear').value+'<br><b>Teacher:</b> '+(teachers||'-')+' &nbsp; <b>Learners:</b> '+data.length;
+let sum=0,counts={A:0,B:0,C:0,D:0,E:0};
+$('sRows').innerHTML=data.map((r,i)=>{
+sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
+return '<tr><td>'+(i+1)+'</td><td>'+r.learner_name+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><b>'+info[0]+'</b> '+info[1]+'</td></tr>';
+}).join('');
+$('sSummary').innerHTML='<b>Subject Average:</b> '+(sum/data.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+data[0].learner_name+' ('+data[0].total+'%) &nbsp; <b>Lowest:</b> '+data[data.length-1].learner_name+' ('+data[data.length-1].total+'%)<br><b>Grade Summary:</b> A:'+counts.A+' B:'+counts.B+' C:'+counts.C+' D:'+counts.D+' E:'+counts.E+'<br><br>Subject Teacher: __________________ Signature: __________________';
 }
 </script>
 </body>
