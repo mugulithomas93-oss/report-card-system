@@ -65,6 +65,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <p class="motto">"Curam Habe De Bono Nomine"</p>
 <p>P.O. BOX 45 KIBOGA<br>TEL: 0782-970006 / 0704-634844 / 0772-480179</p>
 <p id="loginStatus">Teacher login required</p>
+<p id="assignmentInfo"></p>
 <label>Email</label><input id="email" type="email" placeholder="teacher email">
 <label>Password</label><input id="password" type="password" placeholder="password">
 <button onclick="login()">Login</button>
@@ -92,7 +93,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <div id="entry">
 <h3>TEACHER SCORE ENTRY</h3>
 <p><b>St. Joseph's Vocational S.S. Kigando</b></p>
-<p>Draft auto-saves on this phone as you type.</p>
+<p>Draft auto-saves on this phone as you type. Save only your assigned subject/class.</p>
 <label>Teacher Name</label><input id="teacher" placeholder="Muguli Thomas" oninput="saveDraft()">
 <label>Class</label><select id="eClass" onchange="loadClassList()"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
@@ -221,7 +222,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 
 <div id="manage" style="display:none">
 <h3>EDIT / RENAME / DELETE SCORE</h3>
-<p>Edit: all teachers. Rename and Delete: admin only.</p>
+<p>Edit: assigned teacher or admin. Rename and Delete: admin only.</p>
 <label>Learner Name</label><input id="dLearner" list="names" placeholder="NANTEZA SHARIFAH">
 <label>Class</label><select id="dClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
 <label>Subject</label>
@@ -331,14 +332,43 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
 const $=id=>document.getElementById(id);
 const adminEmails=["mugulithomas93@gmail.com"];
+const teacherAssignments={
+"mugulithomas93@gmail.com":{name:"Muguli Thomas",assignments:[{subject:"Geography",classes:["S.1","S.2","S.3","S.4","S.5","S.6"]},{subject:"History",classes:["S.2"]}]},
+"tumusiimejairus52@gmail.com":{name:"Tumusiime Jairus",assignments:[{subject:"History",classes:["S.1","S.3","S.4","S.5","S.6"]}]}
+};
 let currentUser=null,manageRows=[];
 function isAdmin(){
 return currentUser&&adminEmails.includes(currentUser.email.toLowerCase());
+}
+function myAssignment(){
+if(!currentUser)return null;
+return teacherAssignments[currentUser.email.toLowerCase()]||null;
+}
+function assignmentText(){
+let a=myAssignment();
+if(isAdmin())return 'Assignment: Admin all subjects/classes';
+if(!a)return 'Assignment: Not assigned yet. Contact admin.';
+return 'Assignment: '+a.assignments.map(x=>x.subject+' '+x.classes.join(', ')).join(' | ');
+}
+function canTeach(subject,cls){
+if(isAdmin())return true;
+let a=myAssignment();
+if(!a)return false;
+return a.assignments.some(x=>x.subject==subject&&x.classes.includes(cls));
+}
+async function requireAssignment(subject,cls){
+if(!await requireLogin())return false;
+if(canTeach(subject,cls))return true;
+alert('Not your assigned subject/class. '+assignmentText());
+return false;
 }
 async function checkLogin(){
 let res=await db.auth.getSession();
 currentUser=res.data.session?res.data.session.user:null;
 $('loginStatus').innerText=currentUser?'Logged in as '+currentUser.email+' ✅ '+(isAdmin()?'ADMIN':'TEACHER'):'Teacher login required';
+$('assignmentInfo').innerText=currentUser?assignmentText():'';
+let a=myAssignment();
+if(a)$('teacher').value=a.name;
 return !!currentUser;
 }
 async function requireLogin(){
@@ -356,7 +386,7 @@ return false;
 async function login(){
 let res=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
 if(res.error){alert(res.error.message);return;}
-await checkLogin();alert('Login successful ✅ '+(isAdmin()?'ADMIN':'TEACHER'));
+await checkLogin();alert('Login successful ✅ '+(isAdmin()?'ADMIN':'TEACHER')+'\n'+assignmentText());
 }
 async function logout(){await db.auth.signOut();await checkLogin();alert('Logged out');}
 async function changePassword(){
@@ -403,7 +433,9 @@ function loadDraft(){
 try{
 let draft=JSON.parse(localStorage.getItem(draftKey())||'null');
 if(!draft)return;
-if(draft.teacher)$('teacher').value=draft.teacher;
+let a=myAssignment();
+if(a)$('teacher').value=a.name;
+else if(draft.teacher)$('teacher').value=draft.teacher;
 let count=0;
 document.querySelectorAll('#learners .row').forEach(r=>{
 let s=draft.scores[r.dataset.name];
@@ -428,6 +460,7 @@ d.dataset.name=name;$('learners').appendChild(d);
 });
 if(!list.length)addBlankRow();
 loadDraft();
+checkLogin();
 loadNames();
 }
 function addBlankRow(){
@@ -446,7 +479,9 @@ $('names').innerHTML=unique.map(n=>'<option value="'+n+'">').join('');
 }
 loadClassList();checkLogin();
 async function saveAll(){
-if(!await requireLogin())return;
+if(!await requireAssignment($('subject').value,$('eClass').value))return;
+let a=myAssignment();
+if(a)$('teacher').value=a.name;
 let data=[],bad='';
 document.querySelectorAll('#learners .row').forEach(r=>{
 let nameInput=r.querySelector('.nameInput');
@@ -651,8 +686,8 @@ alert('Deleted ✅');
 loadManage();
 }
 async function editScore(i){
-if(!await requireLogin())return;
 let r=manageRows[i];
+if(!await requireAssignment(r.subject,r.class_name))return;
 let caText=prompt('AOI /20 for '+r.learner_name+' '+r.subject,r.ca);
 if(caText===null)return;
 let exText=prompt('EOT /80 for '+r.learner_name+' '+r.subject,r.exam);
