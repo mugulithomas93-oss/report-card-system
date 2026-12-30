@@ -26,8 +26,9 @@ input,select{padding:9px;width:100%;margin:4px 0 10px}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px}
 .blue{background:#6e1423}
 .red{background:#b00020}
-.tabs{display:flex;gap:3px}
-.tabs button{font-size:11px;padding:11px 1px}
+.small{padding:7px 2px;font-size:12px;margin:2px 0}
+.tabs{display:flex;gap:3px;flex-wrap:wrap}
+.tabs button{font-size:11px;padding:11px 1px;flex:1;min-width:30%}
 .row{display:flex;gap:5px;align-items:center;border-bottom:1px solid #ddd;padding:2px 0}
 .row .name{flex:2;font-size:12px;font-weight:bold}
 .row input{flex:1;margin:3px 0;padding:8px 4px}
@@ -36,7 +37,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 .box{flex:1;border:1px solid #999;padding:6px;text-align:center;font-size:11px}
 .box b{display:block;font-size:14px}
 .oneReport{page-break-after:always;border-bottom:2px dashed #999;padding-bottom:20px;margin-bottom:20px}
-@media print{button,.search,.tabs,#entry,#loginBox{display:none}body{background:#fff;margin:0}.card{border:0}.oneReport{border:0;margin:0}}
+@media print{button,.search,.tabs,#entry,#loginBox,#manage{display:none}body{background:#fff;margin:0}.card{border:0}.oneReport{border:0;margin:0}}
 </style>
 </head>
 <body>
@@ -58,6 +59,7 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 <button class="blue" onclick="show('marksheet')">Marksheet</button>
 <button onclick="show('printall')">Print All</button>
 <button class="blue" onclick="show('checker')">Checker</button>
+<button onclick="show('manage')">Manage</button>
 </div>
 <datalist id="names"></datalist>
 
@@ -173,11 +175,36 @@ button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16
 </table>
 <button class="blue" onclick="window.print()">Print / Save PDF</button>
 </div>
+
+<div id="manage" style="display:none">
+<h3>EDIT / DELETE WRONG SCORE</h3>
+<p>Login required. Search learner, leave subject as All Subjects to see everything.</p>
+<label>Learner Name</label><input id="dLearner" list="names" placeholder="KISEKA DENIS">
+<label>Class</label><select id="dClass"><option>S.1</option><option selected>S.2</option><option>S.3</option><option>S.4</option><option>S.5</option><option>S.6</option></select>
+<label>Subject</label>
+<select id="dSubject">
+<option value="">All Subjects</option>
+<option>English Language</option><option>Mathematics</option><option>Biology</option>
+<option>Chemistry</option><option>Physics</option><option>Geography</option>
+<option>History</option><option>CRE</option><option>ICT</option><option>Agriculture</option>
+<option>Luganda</option><option>Kiswahili</option><option>Entrepreneurship</option>
+<option>Art and Design</option><option>Physical Education</option><option>Music</option>
+</select>
+<label>Term</label><input id="dTerm" value="3">
+<label>Year</label><input id="dYear" value="2026">
+<button onclick="loadManage()">Search Scores</button>
+<p id="dMsg"></p>
+<table>
+<colgroup><col style="width:24%"><col style="width:20%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:26%"></colgroup>
+<tr><th>Learner</th><th>Subject</th><th>AOI</th><th>EOT</th><th>Total</th><th>Action</th></tr>
+<tbody id="dRows"><tr><td colspan="6">Search above</td></tr></tbody>
+</table>
+</div>
 </div>
 <script>
 const db=supabase.createClient("https://tbqrbouihfhrksecwskk.supabase.co","sb_publishable_ebXKOZ58enjsuuPf5dpw1Q_h4eXHiOj");
 const $=id=>document.getElementById(id);
-let currentUser=null;
+let currentUser=null,manageRows=[];
 async function checkLogin(){
 let res=await db.auth.getSession();
 currentUser=res.data.session?res.data.session.user:null;
@@ -199,7 +226,7 @@ const classLists={
 "S.6":[]
 };
 function show(id){
-['entry','report','marksheet','printall','checker'].forEach(x=>$(x).style.display=x==id?'block':'none');
+['entry','report','marksheet','printall','checker','manage'].forEach(x=>$(x).style.display=x==id?'block':'none');
 loadNames();
 }
 function loadClassList(){
@@ -370,6 +397,40 @@ $('cRows').innerHTML=html;
 $('cSummary').innerHTML='<b>Subjects not started:</b> '+(notStarted.length?notStarted.join(', '):'None ✅')+'<br><b>Learners with any score:</b> '+enteredLearners.size+' / '+classSize;
 let ranking=rankingFrom(rows).sort((a,b)=>a.count-b.count||a.name.localeCompare(b.name));
 $('cLearners').innerHTML=ranking.map(x=>'<tr><td>'+x.name+'</td><td>'+x.count+'</td><td>'+(x.count<5?'Incomplete':'OK')+'</td></tr>').join('')||'<tr><td colspan="3">No scores yet</td></tr>';
+}
+async function loadManage(){
+let typed=$('dLearner').value.trim().toUpperCase();
+if(!typed){alert('Type learner name');return;}
+let rows=await fetchClass($('dClass').value,$('dTerm').value,$('dYear').value);
+if(!rows)return;
+manageRows=rows.filter(r=>r.learner_name.toUpperCase().includes(typed)&&(!$('dSubject').value||r.subject==$('dSubject').value));
+$('dMsg').innerText='Found '+manageRows.length+' score rows';
+$('dRows').innerHTML=manageRows.map((r,i)=>'<tr><td>'+r.learner_name+'</td><td>'+r.subject+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><b>'+r.total+'</b></td><td><button class="small" onclick="editScore('+i+')">Edit</button><button class="small red" onclick="deleteScore('+i+')">Delete</button></td></tr>').join('')||'<tr><td colspan="6">No scores found</td></tr>';
+}
+async function deleteScore(i){
+await checkLogin();
+if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+let r=manageRows[i];
+if(!confirm('Delete '+r.learner_name+' '+r.subject+' total '+r.total+'?'))return;
+let res=await db.from('scores').delete().eq('id',r.id);
+if(res.error){alert(res.error.message);return;}
+alert('Deleted ✅');
+loadManage();
+}
+async function editScore(i){
+await checkLogin();
+if(!currentUser){alert('Please login first');window.scrollTo(0,0);return;}
+let r=manageRows[i];
+let caText=prompt('AOI /20 for '+r.learner_name+' '+r.subject,r.ca);
+if(caText===null)return;
+let exText=prompt('EOT /80 for '+r.learner_name+' '+r.subject,r.exam);
+if(exText===null)return;
+let ca=+caText,ex=+exText;
+if(isNaN(ca)||isNaN(ex)||ca<0||ca>20||ex<0||ex>80){alert('AOI must be 0-20, EOT 0-80');return;}
+let res=await db.from('scores').update({ca:ca,exam:ex,total:ca+ex}).eq('id',r.id);
+if(res.error){alert(res.error.message);return;}
+alert('Updated ✅ New total '+(ca+ex));
+loadManage();
 }
 </script>
 </body>
