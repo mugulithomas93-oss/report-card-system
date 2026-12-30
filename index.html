@@ -30,6 +30,13 @@ td:last-child{text-align:left}
 .badgeD{background:#6a1b9a}
 .badgeE{background:#c62828}
 .totalScore{font-weight:bold;color:#6e1423;font-size:12px}
+.barWrap{background:#eee;border:1px solid #ccc;height:7px;border-radius:5px;overflow:hidden;margin-top:2px}
+.bar{height:100%;border-radius:5px}
+.barA{background:linear-gradient(90deg,#66bb6a,#1e8e3e)}
+.barB{background:linear-gradient(90deg,#64b5f6,#1565c0)}
+.barC{background:linear-gradient(90deg,#ffb74d,#ef6c00)}
+.barD{background:linear-gradient(90deg,#ba68c8,#6a1b9a)}
+.barE{background:linear-gradient(90deg,#e57373,#c62828)}
 input,select{padding:9px;width:100%;margin:4px 0 10px;font-family:Arial}
 button{background:green;color:#fff;padding:13px;border:0;width:100%;font-size:16px;margin:6px 0;border-radius:6px;font-family:Arial}
 .blue{background:#6e1423}
@@ -391,6 +398,9 @@ if(t>=60)return['C','Satisfactory','Applies knowledge and skills with some suppo
 if(t>=50)return['D','Basic','Applies basic knowledge and skills with support.'];
 return['E','Elementary','Needs support to apply basic knowledge and skills.'];
 }
+function barHTML(total,level){
+return '<span class="totalScore">'+total+'</span><div class="barWrap"><div class="bar bar'+level+'" style="width:'+Math.max(0,Math.min(100,total))+'%"></div></div>';
+}
 function rankingFrom(rows){
 let byLearner={};
 rows.forEach(r=>{
@@ -407,7 +417,7 @@ function reportHTML(name,data,cls,term,year,nextTerm,fees,balance,ranking,extras
 extras=extras||{};
 let rows='',sum=0,counts={A:0,B:0,C:0,D:0,E:0};
 data.forEach(r=>{sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
-rows+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><span class="totalScore">'+r.total+'</span></td><td><span class="badge badge'+info[0]+'">'+info[0]+'</span></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
+rows+='<tr><td>'+r.subject+'<br><small>'+(r.teacher_name||'')+'</small></td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+barHTML(r.total,info[0])+'</td><td><span class="badge badge'+info[0]+'">'+info[0]+'</span></td><td>'+info[1]+'</td><td>'+info[2]+'</td></tr>';});
 let avg=sum/data.length,overall=levelInfo(avg);
 let result=data.length<5?'Incomplete':avg>=70?'RESULT 1':avg>=50?'RESULT 2':'RESULT 3';
 let pos=ranking.findIndex(x=>x.name==name)+1;
@@ -426,11 +436,11 @@ return '<div class="oneReport">'
 +'<p><span class="terminal">TERMINAL REPORT</span></p>'
 +'<p><b>Name:</b> '+name+' &nbsp; <b>Adm No:</b> '+(extras.admNo||'________')+' &nbsp; <b>Gender:</b> '+(extras.gender||'____')+'</p>'
 +'<p><b>Class:</b> '+cls+(extras.stream?' '+extras.stream:'')+' &nbsp; <b>Term:</b> '+term+' &nbsp; <b>Year:</b> '+year+'</p>'
-+'<table><colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:26%"></colgroup>'
++'<table><colgroup><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:12%"><col style="width:8%"><col style="width:14%"><col style="width:25%"></colgroup>'
 +'<tr><th>Subject</th><th>AOI /20</th><th>EOT /80</th><th>Total %</th><th>Level</th><th>Achievement</th><th>Competency Remark</th></tr>'+rows+'</table>'
 +'<div class="summary">'
 +'<div class="box">Subjects<b>'+data.length+'</b></div>'
-+'<div class="box">Average<b>'+avg.toFixed(1)+'%</b></div>'
++'<div class="box">Average<b>'+avg.toFixed(1)+'%</b>'+barHTML(Math.round(avg),overall[0])+'</div>'
 +'<div class="box">Overall Level<b><span class="badge badge'+overall[0]+'">'+overall[0]+'</span> '+overall[1]+'</b></div>'
 +'<div class="box">Position<b>'+position+'</b></div>'
 +'<div class="box">Result<b>'+result+'</b></div></div>'
@@ -516,7 +526,7 @@ let html='',classSum=0;
 ranking.forEach((x,i)=>{
 classSum+=x.avg;
 let result=x.count<5?'Incomplete':x.avg>=70?'RESULT 1':x.avg>=50?'RESULT 2':'RESULT 3';
-html+='<tr><td>'+(i+1)+'</td><td style="text-align:left">'+x.name+'</td><td>'+x.count+'</td><td>'+x.avg.toFixed(1)+'</td><td><span class="badge badge'+levelInfo(x.avg)[0]+'">'+levelInfo(x.avg)[0]+'</span></td><td>'+result+'</td></tr>';
+html+='<tr><td>'+(i+1)+'</td><td style="text-align:left">'+x.name+'</td><td>'+x.count+'</td><td>'+barHTML(x.avg.toFixed(1),levelInfo(x.avg)[0])+'</td><td><span class="badge badge'+levelInfo(x.avg)[0]+'">'+levelInfo(x.avg)[0]+'</span></td><td>'+result+'</td></tr>';
 });
 $('mRows').innerHTML=html;
 $('mSummary').innerHTML='<b>Class Average:</b> '+(classSum/ranking.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+ranking[0].name+' ('+ranking[0].avg.toFixed(1)+'%)';
@@ -606,7 +616,7 @@ $('sInfo').innerHTML='<b>Subject Marksheet:</b> '+$('sSubject').value+' &nbsp; <
 let sum=0,counts={A:0,B:0,C:0,D:0,E:0};
 $('sRows').innerHTML=data.map((r,i)=>{
 sum+=r.total;let info=levelInfo(r.total);counts[info[0]]++;
-return '<tr><td>'+(i+1)+'</td><td>'+r.learner_name+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td><span class="totalScore">'+r.total+'</span></td><td><span class="badge badge'+info[0]+'">'+info[0]+'</span> '+info[1]+'</td></tr>';
+return '<tr><td>'+(i+1)+'</td><td>'+r.learner_name+'</td><td>'+r.ca+'</td><td>'+r.exam+'</td><td>'+barHTML(r.total,info[0])+'</td><td><span class="badge badge'+info[0]+'">'+info[0]+'</span> '+info[1]+'</td></tr>';
 }).join('');
 $('sSummary').innerHTML='<b>Subject Average:</b> '+(sum/data.length).toFixed(1)+'% &nbsp; <b>Best:</b> '+data[0].learner_name+' ('+data[0].total+'%) &nbsp; <b>Lowest:</b> '+data[data.length-1].learner_name+' ('+data[data.length-1].total+'%)<br><b>Grade Summary:</b> A:'+counts.A+' B:'+counts.B+' C:'+counts.C+' D:'+counts.D+' E:'+counts.E+'<br><br>Subject Teacher: __________________ Signature: __________________';
 }
